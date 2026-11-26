@@ -5,7 +5,8 @@ import { useCitasStore } from '@/stores/citas'
 import { duracionLarga } from '@/lib/texto'
 import { conMayuscula, hoy, hora } from '@/lib/fechas'
 import { cadaTexto, diaCortoConAno } from '@/lib/repeticion'
-import { enlaceWhatsApp, tieneTelefono } from '@/lib/whatsapp'
+import { tieneTelefono } from '@/lib/whatsapp'
+import BotonWhatsApp from '@/components/BotonWhatsApp.vue'
 
 const props = defineProps({ cliente: { type: Object, required: true } })
 const emit = defineEmits(['editar', 'dar-cita'])
@@ -51,9 +52,7 @@ const pendientesSerie = computed(() =>
     <div class="botones">
       <button class="btn acc" type="button" @click="emit('dar-cita')">Darle cita</button>
       <div class="fila">
-        <a v-if="conTelefono" class="btn wa" :href="enlaceWhatsApp(cliente.telefono)" target="_blank" rel="noopener">
-          Abrir chat
-        </a>
+        <BotonWhatsApp v-if="conTelefono" :telefono="cliente.telefono">Abrir chat</BotonWhatsApp>
         <button class="btn hueco" type="button" @click="emit('editar')">Editar</button>
       </div>
     </div>

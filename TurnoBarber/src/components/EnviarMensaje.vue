@@ -3,7 +3,8 @@
 import { computed, ref, watch } from 'vue'
 import { useAvisosStore } from '@/stores/avisos'
 import { conMayuscula, diaLargo, hora } from '@/lib/fechas'
-import { enlaceWhatsApp, tieneTelefono } from '@/lib/whatsapp'
+import { tieneTelefono } from '@/lib/whatsapp'
+import BotonWhatsApp from '@/components/BotonWhatsApp.vue'
 
 const props = defineProps({
   cita: { type: Object, required: true },
@@ -44,9 +45,7 @@ async function copiar() {
     </label>
 
     <div class="botones">
-      <a v-if="conTelefono" class="btn wa" :href="enlaceWhatsApp(cita.telefono, texto)" target="_blank" rel="noopener">
-        Enviar por WhatsApp
-      </a>
+      <BotonWhatsApp v-if="conTelefono" :telefono="cita.telefono" :texto="texto">Enviar por WhatsApp</BotonWhatsApp>
       <p v-else class="nota">No tiene teléfono guardado. Copia el mensaje y pégalo en su chat.</p>
       <div class="fila">
         <button class="btn hueco" type="button" @click="copiar">Copiar mensaje</button>

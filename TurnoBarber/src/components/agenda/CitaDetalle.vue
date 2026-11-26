@@ -10,7 +10,8 @@ import { useDarCitaStore } from '@/stores/darCita'
 import { conMayuscula, diaLargo, hora, hoy, minutosAhora } from '@/lib/fechas'
 import { fueraDeHorario } from '@/lib/huecos'
 import { cadaTexto, diaCortoConAno } from '@/lib/repeticion'
-import { enlaceWhatsApp, tieneTelefono } from '@/lib/whatsapp'
+import { tieneTelefono } from '@/lib/whatsapp'
+import BotonWhatsApp from '@/components/BotonWhatsApp.vue'
 import { MENSAJE_ANULACION, MENSAJE_ANULACION_SERIE, MENSAJE_RECORDATORIO, rellenar } from '@/lib/mensajes'
 import EnviarMensaje from '@/components/EnviarMensaje.vue'
 
@@ -118,15 +119,9 @@ async function anular(todas) {
       <button v-if="cita.auto && futura" class="btn" type="button" :disabled="trabajando" @click="confirmar">
         Marcar como confirmada
       </button>
-      <a
-        v-if="futura && tieneTelefono(cita.telefono)"
-        class="btn wa"
-        :href="enlaceWhatsApp(cita.telefono, recordatorio)"
-        target="_blank"
-        rel="noopener"
-      >
+      <BotonWhatsApp v-if="futura && tieneTelefono(cita.telefono)" :telefono="cita.telefono" :texto="recordatorio">
         Mandar recordatorio
-      </a>
+      </BotonWhatsApp>
       <div class="fila">
         <button class="btn hueco" type="button" @click="mover">Mover</button>
         <button v-if="cliente" class="btn hueco" type="button" @click="verFicha">Ficha</button>

@@ -97,6 +97,27 @@ async function guardar() {
     </section>
 
     <section>
+      <h2>WhatsApp en el ordenador</h2>
+      <p class="mut">En el móvil siempre se abre la app de WhatsApp. En el ordenador, elige qué abrir:</p>
+      <div class="opciones-wa" role="radiogroup" aria-label="WhatsApp en el ordenador">
+        <label class="opcion-wa" :class="{ on: form.whatsappOrdenador === 'web' }">
+          <input v-model="form.whatsappOrdenador" type="radio" value="web" />
+          <span>
+            <b>WhatsApp Web</b>
+            <small>Se abre en el navegador, siempre en la misma pestaña.</small>
+          </span>
+        </label>
+        <label class="opcion-wa" :class="{ on: form.whatsappOrdenador === 'app' }">
+          <input v-model="form.whatsappOrdenador" type="radio" value="app" />
+          <span>
+            <b>Aplicación de WhatsApp</b>
+            <small>Hay que tenerla instalada en el ordenador. Es la más rápida.</small>
+          </span>
+        </label>
+      </div>
+    </section>
+
+    <section>
       <h2>Mensaje de confirmación</h2>
       <p class="mut">{nombre}, {dia} y {hora} se cambian solos por los datos de la cita.</p>
       <label class="campo">
@@ -242,6 +263,39 @@ h2 {
 .interruptor input:focus-visible + i {
   outline: 2px solid var(--bb);
   outline-offset: 2px;
+}
+.opciones-wa {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-top: 12px;
+}
+.opcion-wa {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  background: var(--paper);
+  border: 1px solid var(--line);
+  border-radius: 4px;
+  padding: 12px;
+  cursor: pointer;
+}
+.opcion-wa.on {
+  border-color: var(--bb);
+  box-shadow: inset 0 0 0 1px var(--bb);
+}
+.opcion-wa input {
+  margin: 3px 0 0;
+  accent-color: var(--bb);
+}
+.opcion-wa b {
+  display: block;
+  font-size: 15px;
+}
+.opcion-wa small {
+  display: block;
+  color: var(--ink2);
+  font-size: 13px;
 }
 .guardar {
   width: 100%;

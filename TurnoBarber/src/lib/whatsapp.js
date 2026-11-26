@@ -1,4 +1,8 @@
-// Enlaces de WhatsApp: abren el chat del cliente con el mensaje ya escrito
+// Enlaces de WhatsApp: abren el chat del cliente con el mensaje ya escrito.
+//  - En el móvil: wa.me, que abre la app de WhatsApp directamente.
+//  - En el ordenador, según Ajustes:
+//      'web' -> WhatsApp Web directo (sin la pantalla intermedia de wa.me)
+//      'app' -> la aplicación de WhatsApp instalada en el ordenador
 import { soloDigitos } from '@/lib/texto'
 
 // Convierte el teléfono al formato que pide WhatsApp: con prefijo de país y sin "+"
@@ -13,7 +17,21 @@ export function tieneTelefono(telefono) {
   return soloDigitos(telefono).length >= 6
 }
 
-export function enlaceWhatsApp(telefono, texto = '') {
-  const base = 'https://wa.me/' + numeroWhatsApp(telefono)
-  return texto ? base + '?text=' + encodeURIComponent(texto) : base
+export const esMovil = () => /Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent)
+
+// Nombre fijo de la pestaña de WhatsApp Web: así se reutiliza siempre la misma
+const PESTANA_WHATSAPP = 'turnobarber-whatsapp'
+
+// Devuelve { href, target } para el enlace
+export function enlaceWhatsApp(telefono, texto = '', modoOrdenador = 'web') {
+  const numero = numeroWhatsApp(telefono)
+  const conTexto = texto ? '&text=' + encodeURIComponent(texto) : ''
+  if (esMovil()) {
+    return { href: `https://wa.me/${numero}${texto ? '?text=' + encodeURIComponent(texto) : ''}`, target: '_blank' }
+  }
+  if (modoOrdenador === 'app') {
+    // Protocolo de la aplicación de escritorio: no abre pestañas
+    return { href: `whatsapp://send?phone=${numero}${conTexto}`, target: '_self' }
+  }
+  return { href: `https://web.whatsapp.com/send?phone=${numero}${conTexto}`, target: PESTANA_WHATSAPP }
 }

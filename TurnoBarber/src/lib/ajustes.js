@@ -15,6 +15,7 @@ const conDescanso = { on: true, a: '09:30', c: '20:30', da: '14:00', dc: '16:30'
 export const AJUSTES_POR_DEFECTO = {
   paso: 15, // cada cuántos minutos empieza un hueco
   durDef: 30, // lo que dura un corte normal
+  whatsappOrdenador: 'web', // en el ordenador: 'web' (WhatsApp Web) o 'app' (aplicación instalada)
   plantilla:
     'Hola {nombre}, te confirmo la cita el {dia} a las {hora}. Si no puedes venir, avísame. Un saludo.',
   horario: {
