@@ -56,10 +56,23 @@ export const useNegocioStore = defineStore('negocio', () => {
     negocio.value = data
   }
 
+  // Vuelve a leer el negocio (por ejemplo, al volver a la app tras un rato)
+  async function recargar() {
+    if (!negocio.value) return
+    const { data, error: e } = await supabase.from('negocios').select('*').eq('id', negocio.value.id).single()
+    if (e) throw e
+    negocio.value = data
+  }
+
+  // Cambio que llega en tiempo real (por ejemplo, cambias el horario desde el ordenador)
+  function aplicar(fila) {
+    if (fila?.id && fila.id === negocio.value?.id) negocio.value = fila
+  }
+
   function limpiar() {
     negocio.value = null
     error.value = null
   }
 
-  return { negocio, error, nombre, titular, ajustes, asegurarCargado, cargar, guardar, limpiar }
+  return { negocio, error, nombre, titular, ajustes, asegurarCargado, cargar, recargar, guardar, aplicar, limpiar }
 })

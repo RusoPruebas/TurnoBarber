@@ -4,6 +4,7 @@ import { useNegocioStore } from '@/stores/negocio'
 import { useDarCitaStore } from '@/stores/darCita'
 import LogoNavaja from '@/components/LogoNavaja.vue'
 import MenuUsuario from '@/components/MenuUsuario.vue'
+import EstadoSync from '@/components/EstadoSync.vue'
 
 const negocio = useNegocioStore()
 const darCita = useDarCitaStore()
@@ -13,7 +14,10 @@ const darCita = useDarCitaStore()
   <aside class="barra-lateral">
     <RouterLink to="/" class="marca">
       <LogoNavaja class="logo" />
-      <span class="nombre">{{ negocio.nombre || 'TurnoBarber' }}</span>
+      <span class="textos">
+        <span class="nombre">{{ negocio.nombre || 'TurnoBarber' }}</span>
+        <EstadoSync />
+      </span>
     </RouterLink>
     <button class="dar-cita" type="button" @click="darCita.abrir()"><span aria-hidden="true">+</span>Dar cita</button>
     <nav aria-label="Secciones">
@@ -53,6 +57,12 @@ const darCita = useDarCitaStore()
   width: 52px;
   height: 34px;
   flex: none;
+}
+.textos {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  line-height: 1.15;
 }
 .nombre {
   font-stretch: 72%;

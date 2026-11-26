@@ -2,6 +2,7 @@
 import { useNegocioStore } from '@/stores/negocio'
 import LogoNavaja from '@/components/LogoNavaja.vue'
 import MenuUsuario from '@/components/MenuUsuario.vue'
+import EstadoSync from '@/components/EstadoSync.vue'
 
 const negocio = useNegocioStore()
 </script>
@@ -10,7 +11,10 @@ const negocio = useNegocioStore()
   <header class="cabecera">
     <RouterLink to="/" class="marca">
       <LogoNavaja class="logo" />
-      <span class="nombre">{{ negocio.nombre || 'TurnoBarber' }}</span>
+      <span class="textos">
+        <span class="nombre">{{ negocio.nombre || 'TurnoBarber' }}</span>
+        <EstadoSync />
+      </span>
     </RouterLink>
     <MenuUsuario />
   </header>
@@ -43,6 +47,12 @@ const negocio = useNegocioStore()
   height: 38px;
   flex: none;
   margin-left: -4px;
+}
+.textos {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  line-height: 1.15;
 }
 .nombre {
   font-stretch: 72%;

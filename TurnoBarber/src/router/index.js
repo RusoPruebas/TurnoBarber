@@ -3,6 +3,7 @@ import { useSesionStore } from '@/stores/sesion'
 import { useNegocioStore } from '@/stores/negocio'
 import { useClientesStore } from '@/stores/clientes'
 import { useCitasStore } from '@/stores/citas'
+import { useTiempoRealStore } from '@/stores/tiempoReal'
 import EntrarView from '@/views/EntrarView.vue'
 import AgendaView from '@/views/AgendaView.vue'
 import ClientesView from '@/views/ClientesView.vue'
@@ -23,6 +24,7 @@ const router = createRouter({
 export async function cargarDatos() {
   await useNegocioStore().asegurarCargado()
   await Promise.all([useClientesStore().asegurarCargados(), useCitasStore().asegurarCargadas()])
+  useTiempoRealStore().conectar() // a partir de aquí, los cambios llegan solos
 }
 
 // "Guardia": antes de cada cambio de pantalla, comprobamos la sesión y cargamos los datos

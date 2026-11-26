@@ -97,11 +97,19 @@ export const useCitasStore = defineStore('citas', () => {
       .sort((a, b) => (b.fecha + b.inicio).localeCompare(a.fecha + a.inicio))
   }
 
+  // Cambios que llegan en tiempo real desde otro dispositivo
+  function aplicar(fila) {
+    if (fila?.id) porId.value[fila.id] = fila
+  }
+  function quitar(id) {
+    if (id in porId.value) delete porId.value[id]
+  }
+
   function limpiar() {
     porId.value = {}
     cargados.value = false
     error.value = null
   }
 
-  return { porId, lista, cargados, error, asegurarCargadas, cargar, guardar, borrar, siguientesDeSerie, delCliente, limpiar }
+  return { porId, lista, cargados, error, asegurarCargadas, cargar, guardar, borrar, siguientesDeSerie, delCliente, aplicar, quitar, limpiar }
 })

@@ -83,11 +83,19 @@ export const useClientesStore = defineStore('clientes', () => {
     return lista.value.find((c) => c.id !== excepto && sinPrefijo(c.telefono) === d) || null
   }
 
+  // Cambios que llegan en tiempo real desde otro dispositivo
+  function aplicar(fila) {
+    if (fila?.id) porId.value[fila.id] = fila
+  }
+  function quitar(id) {
+    if (id in porId.value) delete porId.value[id]
+  }
+
   function limpiar() {
     porId.value = {}
     cargados.value = false
     error.value = null
   }
 
-  return { porId, lista, cargados, error, asegurarCargados, cargar, guardar, borrar, buscar, conMismoTelefono, limpiar }
+  return { porId, lista, cargados, error, asegurarCargados, cargar, guardar, borrar, buscar, conMismoTelefono, aplicar, quitar, limpiar }
 })

@@ -6,6 +6,7 @@ import { useNegocioStore } from '@/stores/negocio'
 import { useClientesStore } from '@/stores/clientes'
 import { useCitasStore } from '@/stores/citas'
 import { useDarCitaStore } from '@/stores/darCita'
+import { useTiempoRealStore } from '@/stores/tiempoReal'
 import CabeceraApp from '@/components/CabeceraApp.vue'
 import BarraLateral from '@/components/BarraLateral.vue'
 import NavegacionMovil from '@/components/NavegacionMovil.vue'
@@ -19,6 +20,7 @@ const negocio = useNegocioStore()
 const clientes = useClientesStore()
 const citas = useCitasStore()
 const darCita = useDarCitaStore()
+const tiempoReal = useTiempoRealStore()
 const tituloDarCita = ref('Dar cita')
 const route = useRoute()
 const router = useRouter()
@@ -33,6 +35,7 @@ watch(
   (usuario) => {
     if (usuario) return
     darCita.cerrar()
+    tiempoReal.desconectar()
     negocio.limpiar()
     clientes.limpiar()
     citas.limpiar()
