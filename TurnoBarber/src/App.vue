@@ -1,11 +1,95 @@
-<script setup></script>
+<script setup>
+import { computed, ref, watch } from 'vue'
+import { useRoute, useRouter } from 'vue-router'
+import { useSesionStore } from '@/stores/sesion'
+import { useNegocioStore } from '@/stores/negocio'
+import { useClientesStore } from '@/stores/clientes'
+import { useCitasStore } from '@/stores/citas'
+import { useDarCitaStore } from '@/stores/darCita'
+import CabeceraApp from '@/components/CabeceraApp.vue'
+import BarraLateral from '@/components/BarraLateral.vue'
+import NavegacionMovil from '@/components/NavegacionMovil.vue'
+import AvisoFlotante from '@/components/AvisoFlotante.vue'
+import PanelDeslizante from '@/components/PanelDeslizante.vue'
+import DarCita from '@/components/darcita/DarCita.vue'
+import { cargarDatos } from '@/router'
+
+const sesion = useSesionStore()
+const negocio = useNegocioStore()
+const clientes = useClientesStore()
+const citas = useCitasStore()
+const darCita = useDarCitaStore()
+const tituloDarCita = ref('Dar cita')
+const route = useRoute()
+const router = useRouter()
+const reintentando = ref(false)
+
+const datosListos = computed(() => !!negocio.negocio && clientes.cargados && citas.cargados)
+const fallo = computed(() => negocio.error || clientes.error || citas.error)
+
+// Si la sesión se cierra (con el menú o desde otra pestaña): limpiar y volver a "entrar"
+watch(
+  () => sesion.usuario,
+  (usuario) => {
+    if (usuario) return
+    darCita.cerrar()
+    negocio.limpiar()
+    clientes.limpiar()
+    citas.limpiar()
+    if (route.meta.requiereSesion) router.replace({ name: 'entrar' })
+  },
+)
+
+async function reintentar() {
+  reintentando.value = true
+  try {
+    await cargarDatos()
+  } catch {
+    // seguimos enseñando el aviso
+  } finally {
+    reintentando.value = false
+  }
+}
+</script>
 
 <template>
-  <h1>You did it!</h1>
-  <p>
-    Visit <a href="https://vuejs.org/" target="_blank" rel="noopener">vuejs.org</a> to read the
-    documentation
-  </p>
+  <div v-if="route.meta.requiereSesion" class="app">
+    <BarraLateral class="solo-escritorio" />
+    <CabeceraApp class="solo-movil" />
+    <main class="contenido" :class="{ completa: route.meta.pantallaCompleta }">
+      <RouterView v-if="datosListos" />
+      <div v-else-if="fallo" class="fallo">
+        <p>No se ha podido cargar tu barbería. Revisa la conexión a internet.</p>
+        <button class="btn" type="button" :disabled="reintentando" @click="reintentar">
+          {{ reintentando ? 'Reintentando…' : 'Reintentar' }}
+        </button>
+      </div>
+    </main>
+    <NavegacionMovil class="solo-movil" />
+    <PanelDeslizante :abierto="darCita.abierto && datosListos" :titulo="tituloDarCita" @cerrar="darCita.cerrar()">
+      <DarCita :key="darCita.vez" @titulo="(t) => (tituloDarCita = t)" />
+    </PanelDeslizante>
+  </div>
+  <RouterView v-else />
+  <AvisoFlotante />
 </template>
 
-<style scoped></style>
+<style scoped>
+.contenido {
+  padding-bottom: calc(var(--alto-barra) + env(safe-area-inset-bottom, 0px) + 16px);
+}
+.contenido.completa {
+  padding-bottom: 0;
+}
+.fallo {
+  max-width: 420px;
+  margin: 60px auto;
+  padding: 0 22px;
+}
+@media (min-width: 900px) {
+  .contenido {
+    margin-left: var(--ancho-lateral);
+    padding-bottom: 30px;
+  }
+}
+</style>

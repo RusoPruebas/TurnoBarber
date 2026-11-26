@@ -1,0 +1,134 @@
+/* Estilos comunes de toda la app: colores, letra y controles básicos */
+:root {
+  --tile: #e7edeb;
+  --paper: #fafcfb;
+  --ink: #16233a;
+  --ink2: #3c4a5e;
+  --mut: #7a8794;
+  --line: #c6d0cd;
+  --line2: #dde4e2;
+  --bb: #1d8282;
+  --bbD: #135f5f;
+  --bbS: #d3eae8;
+  --red: #c23b2e;
+  --wa: #1f9d55;
+}
+* {
+  box-sizing: border-box;
+  -webkit-tap-highlight-color: transparent;
+}
+html,
+body {
+  margin: 0;
+  background: var(--tile);
+  color: var(--ink);
+  font: 15px/1.45 Archivo, 'Arial Narrow', system-ui, sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+button,
+input,
+select,
+textarea {
+  font: inherit;
+  color: inherit;
+}
+button {
+  cursor: pointer;
+}
+:focus-visible {
+  outline: 2px solid var(--bb);
+  outline-offset: 2px;
+}
+
+/* Campos de formulario */
+.campo {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.campo > span {
+  font-size: 13.5px;
+  font-weight: 700;
+}
+input[type='text'],
+input[type='email'],
+input[type='password'],
+input[type='tel'],
+input[type='search'],
+input[type='time'],
+input[type='date'],
+input[type='number'],
+select,
+textarea {
+  width: 100%;
+  border: 1px solid var(--line);
+  background: var(--paper);
+  border-radius: 4px;
+  padding: 11px 12px;
+  font-size: 16px;
+  outline: none;
+}
+input:focus,
+select:focus,
+textarea:focus {
+  border-color: var(--ink);
+}
+
+/* Botones */
+.btn {
+  border: 0;
+  background: var(--ink);
+  color: #fff;
+  border-radius: 4px;
+  padding: 13px 16px;
+  font-weight: 700;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+}
+.btn.acc {
+  background: var(--bb);
+}
+.btn:disabled {
+  opacity: 0.4;
+}
+.lnk {
+  border: 0;
+  background: none;
+  padding: 8px 2px;
+  font-weight: 600;
+  font-size: 14px;
+  color: var(--ink2);
+  text-decoration: underline;
+  text-decoration-color: var(--line);
+  text-underline-offset: 4px;
+}
+
+/* Medidas de la estructura de la app */
+:root {
+  --alto-cabecera: 58px;
+  --alto-barra: 62px;
+  --ancho-lateral: 232px;
+}
+.btn.wa {
+  background: var(--wa);
+}
+a.btn {
+  text-decoration: none;
+}
+
+/* Mostrar u ocultar según el tamaño de pantalla */
+@media (max-width: 899px) {
+  .solo-escritorio {
+    display: none !important;
+  }
+}
+@media (min-width: 900px) {
+  .solo-movil {
+    display: none !important;
+  }
+  :root {
+    --alto-cabecera: 0px;
+  }
+}
