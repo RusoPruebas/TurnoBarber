@@ -1,0 +1,10 @@
+{
+  // Configuración de Cloudflare: publica la carpeta "dist" (lo que genera npm run build)
+  "name": "turnobarber",
+  "compatibility_date": "2026-11-26",
+  "assets": {
+    "directory": "./dist",
+    // Para que al recargar en /clientes o /ajustes se abra la app y no un error 404
+    "not_found_handling": "single-page-application"
+  }
+}
