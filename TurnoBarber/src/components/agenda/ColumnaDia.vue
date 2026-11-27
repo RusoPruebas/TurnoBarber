@@ -178,7 +178,7 @@ function alPulsar(evento) {
 }
 .hueco em {
   font-style: normal;
-  font-stretch: 68%;
+  font-stretch: var(--st-titulo);
   font-size: 17px;
   font-weight: 700;
 }
@@ -186,14 +186,14 @@ function alPulsar(evento) {
   z-index: 2;
   border: 0;
   background: var(--ink);
-  color: #fff;
+  color: var(--white);
   padding: 6px 10px;
 }
 .compacta .cita {
   padding: 5px 7px;
 }
 .cita b {
-  font-stretch: 72%;
+  font-stretch: var(--st-rotulo);
   font-size: 17px;
   font-weight: 700;
   line-height: 1.15;
@@ -207,7 +207,7 @@ function alPulsar(evento) {
 .cita small {
   grid-column: 1;
   font-size: 12px;
-  color: #b9c3cf;
+  color: var(--inkT);
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -216,7 +216,7 @@ function alPulsar(evento) {
   grid-row: 1 / 3;
   grid-column: 2;
   font-style: normal;
-  font-stretch: 68%;
+  font-stretch: var(--st-titulo);
   font-size: 22px;
   font-weight: 700;
   line-height: 1;
@@ -244,7 +244,7 @@ function alPulsar(evento) {
   background: var(--bb);
 }
 .cita.pasada {
-  background: #9aa6b1;
+  background: var(--past);
 }
 .cita.auto {
   background: var(--paper);
@@ -259,7 +259,7 @@ function alPulsar(evento) {
   box-shadow: inset 0 0 0 2px var(--red);
 }
 .cita.fuera small {
-  color: #f3b4ac;
+  color: var(--redT);
 }
 .cita.auto.fuera small {
   color: var(--red);
@@ -277,7 +277,7 @@ function alPulsar(evento) {
   pointer-events: none;
   border-radius: 1px;
   box-shadow: 0 0 0 1px var(--paper);
-  background: repeating-linear-gradient(-45deg, var(--red) 0 5px, #fff 5px 9px, var(--ink) 9px 14px, #fff 14px 18px);
+  background: repeating-linear-gradient(-45deg, var(--red) 0 5px, var(--white) 5px 9px, var(--ink) 9px 14px, var(--white) 14px 18px);
 }
 .compacta .ahora {
   left: 0;

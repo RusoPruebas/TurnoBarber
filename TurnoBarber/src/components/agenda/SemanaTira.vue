@@ -84,7 +84,7 @@ const dias = computed(() => {
   color: var(--mut);
 }
 .dia b {
-  font-stretch: 70%;
+  font-stretch: var(--st-rotulo);
   font-size: 22px;
   font-weight: 700;
   line-height: 1.05;

@@ -86,7 +86,7 @@ watch(() => props.fecha, colocar)
   font-variant-numeric: tabular-nums;
 }
 .hora b {
-  font-stretch: 68%;
+  font-stretch: var(--st-titulo);
   font-size: 19px;
   font-weight: 700;
   color: var(--ink2);

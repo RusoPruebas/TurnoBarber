@@ -3,7 +3,7 @@ import { ref } from 'vue'
 import { useRouter } from 'vue-router'
 import { useSesionStore } from '@/stores/sesion'
 import { traducirError } from '@/lib/errores'
-import LogoNavaja from '@/components/LogoNavaja.vue'
+import LogoNavaja from '@/components/estructura/LogoNavaja.vue'
 
 const sesion = useSesionStore()
 const router = useRouter()
@@ -81,7 +81,7 @@ async function enviar() {
   margin: 0 0 6px -8px;
 }
 h1 {
-  font-stretch: 68%;
+  font-stretch: var(--st-titulo);
   font-weight: 800;
   font-size: 40px;
   line-height: 1;

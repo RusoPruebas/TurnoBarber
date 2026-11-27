@@ -163,7 +163,7 @@ watch(() => lunesDe(props.fecha), colocar)
   color: var(--mut);
 }
 .dia b {
-  font-stretch: 68%;
+  font-stretch: var(--st-titulo);
   font-size: 28px;
   font-weight: 700;
   line-height: 1.05;
@@ -202,7 +202,7 @@ watch(() => lunesDe(props.fecha), colocar)
   font-variant-numeric: tabular-nums;
 }
 .hora b {
-  font-stretch: 68%;
+  font-stretch: var(--st-titulo);
   font-size: 19px;
   font-weight: 700;
   color: var(--ink2);

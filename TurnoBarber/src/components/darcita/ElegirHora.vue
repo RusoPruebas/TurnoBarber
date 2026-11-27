@@ -7,7 +7,7 @@ import { horasLibres, tramosDelDia } from '@/lib/huecos'
 import { aFecha, conMayuscula, diaCorto, hoy, hora, sumarDias } from '@/lib/fechas'
 import { duracionLarga } from '@/lib/texto'
 import { MAXIMO_DIAS, cadaTexto, diaCortoConAno, errorRegla, fechasSiguientes } from '@/lib/repeticion'
-import SegmentosDuracion from '@/components/SegmentosDuracion.vue'
+import SegmentosDuracion from '@/components/comunes/SegmentosDuracion.vue'
 
 const props = defineProps({
   cliente: { type: Object, default: null },
@@ -262,7 +262,7 @@ function guardar() {
 }
 .cliente b {
   display: block;
-  font-stretch: 76%;
+  font-stretch: var(--st-numero);
   font-size: 20px;
   font-weight: 800;
 }
@@ -283,8 +283,8 @@ function guardar() {
 }
 .nota {
   margin: 0 0 10px;
-  border-left: 3px solid #d9a400;
-  background: #fbf4dc;
+  border-left: 3px solid var(--warn);
+  background: var(--warnS);
   padding: 9px 12px;
   font-size: 13.5px;
 }
@@ -315,7 +315,7 @@ function guardar() {
   color: var(--mut);
 }
 .dia b {
-  font-stretch: 68%;
+  font-stretch: var(--st-titulo);
   font-size: 24px;
   font-weight: 700;
   line-height: 1.1;
@@ -332,12 +332,12 @@ function guardar() {
 }
 .dia.on {
   background: var(--ink);
-  color: #fff;
+  color: var(--white);
   border-radius: 3px;
 }
 .dia.on span,
 .dia.on small {
-  color: #c5ced8;
+  color: var(--inkT2);
 }
 .horas {
   display: grid;
@@ -351,14 +351,14 @@ function guardar() {
   border-bottom: 1px solid var(--line);
   background: none;
   padding: 11px 0;
-  font-stretch: 70%;
+  font-stretch: var(--st-rotulo);
   font-weight: 700;
   font-size: 19px;
   font-variant-numeric: tabular-nums;
 }
 .hora.on {
   background: var(--bb);
-  color: #fff;
+  color: var(--white);
 }
 .sin-horas {
   grid-column: 1 / -1;
@@ -389,7 +389,7 @@ function guardar() {
 }
 .segmentos button.on {
   background: var(--ink);
-  color: #fff;
+  color: var(--white);
 }
 .repetir .linea {
   display: flex;
@@ -403,7 +403,7 @@ function guardar() {
   width: 74px;
   flex: none;
   text-align: center;
-  font-stretch: 72%;
+  font-stretch: var(--st-rotulo);
   font-weight: 700;
   font-size: 18px;
   padding: 8px;

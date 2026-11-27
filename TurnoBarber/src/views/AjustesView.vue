@@ -139,7 +139,7 @@ async function guardar() {
   padding: 6px 16px 40px;
 }
 h2 {
-  font-stretch: 68%;
+  font-stretch: var(--st-titulo);
   font-weight: 800;
   font-size: 24px;
   margin: 22px 0 4px;
@@ -183,7 +183,7 @@ h2 {
   justify-content: space-between;
 }
 .dia-nombre {
-  font-stretch: 72%;
+  font-stretch: var(--st-rotulo);
   font-weight: 700;
   font-size: 18px;
   text-transform: capitalize;
@@ -251,7 +251,7 @@ h2 {
   width: 20px;
   height: 20px;
   border-radius: 2px;
-  background: #fff;
+  background: var(--white);
   transition: 0.15s;
 }
 .interruptor input:checked + i {

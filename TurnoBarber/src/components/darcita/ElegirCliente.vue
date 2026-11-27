@@ -106,7 +106,7 @@ const resultados = computed(() => {
 }
 .texto b {
   display: block;
-  font-stretch: 76%;
+  font-stretch: var(--st-numero);
   font-size: 18px;
   font-weight: 700;
   white-space: nowrap;
@@ -123,7 +123,7 @@ const resultados = computed(() => {
 }
 .fila em {
   font-style: normal;
-  font-stretch: 68%;
+  font-stretch: var(--st-titulo);
   font-size: 22px;
   font-weight: 700;
   color: var(--ink2);

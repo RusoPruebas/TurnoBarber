@@ -13,7 +13,7 @@ import SemanaTira from '@/components/agenda/SemanaTira.vue'
 import LineaDelDia from '@/components/agenda/LineaDelDia.vue'
 import VistaSemana from '@/components/agenda/VistaSemana.vue'
 import CitaDetalle from '@/components/agenda/CitaDetalle.vue'
-import PanelDeslizante from '@/components/PanelDeslizante.vue'
+import PanelDeslizante from '@/components/comunes/PanelDeslizante.vue'
 
 const route = useRoute()
 const router = useRouter()
@@ -152,7 +152,7 @@ function alElegirHora(fecha, minutos) {
   padding: 8px 16px 0;
 }
 h1 {
-  font-stretch: 68%;
+  font-stretch: var(--st-titulo);
   font-weight: 800;
   font-size: 32px;
   line-height: 1.02;
@@ -186,14 +186,14 @@ h1 {
   margin: 10px 16px 0;
   border: 0;
   border-left: 3px solid var(--red);
-  background: #f9e9e7;
+  background: var(--redS);
   color: var(--ink);
   text-align: left;
   padding: 9px 12px;
   font-weight: 600;
   font-size: 13.5px;
   text-decoration: underline;
-  text-decoration-color: #e2b3ae;
+  text-decoration-color: var(--redL);
   text-underline-offset: 3px;
 }
 .mut {
@@ -215,7 +215,7 @@ h1 {
 }
 .fila-fuera b {
   display: block;
-  font-stretch: 76%;
+  font-stretch: var(--st-numero);
   font-size: 18px;
 }
 .fila-fuera small {
@@ -224,7 +224,7 @@ h1 {
 }
 .fila-fuera em {
   font-style: normal;
-  font-stretch: 68%;
+  font-stretch: var(--st-titulo);
   font-size: 22px;
   font-weight: 700;
   color: var(--ink2);

@@ -11,9 +11,9 @@ import { conMayuscula, diaLargo, hora, hoy, minutosAhora } from '@/lib/fechas'
 import { fueraDeHorario } from '@/lib/huecos'
 import { cadaTexto, diaCortoConAno } from '@/lib/repeticion'
 import { tieneTelefono } from '@/lib/whatsapp'
-import BotonWhatsApp from '@/components/BotonWhatsApp.vue'
+import BotonWhatsApp from '@/components/comunes/BotonWhatsApp.vue'
 import { MENSAJE_ANULACION, MENSAJE_ANULACION_SERIE, MENSAJE_RECORDATORIO, rellenar } from '@/lib/mensajes'
-import EnviarMensaje from '@/components/EnviarMensaje.vue'
+import EnviarMensaje from '@/components/comunes/EnviarMensaje.vue'
 
 const props = defineProps({ citaId: { type: String, required: true } })
 const emit = defineEmits(['cerrar'])
@@ -154,7 +154,7 @@ async function anular(todas) {
 
 <style scoped>
 .grande {
-  font-stretch: 68%;
+  font-stretch: var(--st-titulo);
   font-weight: 800;
   font-size: 44px;
   line-height: 1;
@@ -168,14 +168,14 @@ async function anular(todas) {
 }
 .nota {
   margin: 10px 0 0;
-  border-left: 3px solid #d9a400;
-  background: #fbf4dc;
+  border-left: 3px solid var(--warn);
+  background: var(--warnS);
   padding: 9px 12px;
   font-size: 13.5px;
 }
 .nota.roja {
   border-color: var(--red);
-  background: #f9e9e7;
+  background: var(--redS);
 }
 .datos {
   margin: 14px 0 0;
@@ -226,14 +226,14 @@ dd {
 .peligro {
   background: transparent;
   color: var(--red);
-  box-shadow: inset 0 0 0 1px #e2b3ae;
+  box-shadow: inset 0 0 0 1px var(--redL);
 }
 .rojo {
   background: var(--red);
 }
 .confirmar {
   border-left: 3px solid var(--red);
-  background: #f9e9e7;
+  background: var(--redS);
   padding: 12px;
 }
 .confirmar p {

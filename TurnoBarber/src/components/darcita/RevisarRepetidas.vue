@@ -95,7 +95,7 @@ const textoAlternativa = (p, a) => (a.fecha === p.fecha ? hora(a.inicio) : `${co
   background: var(--paper);
   border-radius: 3px;
   padding: 7px 10px;
-  font-stretch: 76%;
+  font-stretch: var(--st-numero);
   font-weight: 700;
   font-size: 15px;
   display: flex;
@@ -112,7 +112,7 @@ const textoAlternativa = (p, a) => (a.fecha === p.fecha ? hora(a.inicio) : `${co
 .opcion.on {
   background: var(--bb);
   border-color: var(--bb);
-  color: #fff;
+  color: var(--white);
 }
 .opcion.on small {
   color: var(--bbS);
@@ -123,7 +123,7 @@ const textoAlternativa = (p, a) => (a.fecha === p.fecha ? hora(a.inicio) : `${co
 .opcion.saltar.on {
   background: var(--ink2);
   border-color: var(--ink2);
-  color: #fff;
+  color: var(--white);
 }
 .botones {
   display: flex;

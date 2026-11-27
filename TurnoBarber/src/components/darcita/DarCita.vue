@@ -14,8 +14,8 @@ import { MENSAJE_CAMBIO, conSiguientes, rellenar } from '@/lib/mensajes'
 import ElegirCliente from '@/components/darcita/ElegirCliente.vue'
 import ElegirHora from '@/components/darcita/ElegirHora.vue'
 import RevisarRepetidas from '@/components/darcita/RevisarRepetidas.vue'
-import ClienteFormulario from '@/components/ClienteFormulario.vue'
-import EnviarMensaje from '@/components/EnviarMensaje.vue'
+import ClienteFormulario from '@/components/clientes/ClienteFormulario.vue'
+import EnviarMensaje from '@/components/comunes/EnviarMensaje.vue'
 
 const emit = defineEmits(['titulo'])
 

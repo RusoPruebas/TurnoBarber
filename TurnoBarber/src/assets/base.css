@@ -12,6 +12,24 @@
   --bbS: #d3eae8;
   --red: #c23b2e;
   --wa: #1f9d55;
+
+  /* Tonos de apoyo */
+  --white: #fff;
+  --warn: #d9a400; /* aviso amarillo: borde */
+  --warnS: #fbf4dc; /* aviso amarillo: fondo */
+  --redS: #f9e9e7; /* rojo suave: fondo */
+  --redL: #e2b3ae; /* rojo suave: borde */
+  --redT: #f3b4ac; /* rojo claro para texto sobre fondo oscuro */
+  --inkT: #b9c3cf; /* texto apagado sobre fondo oscuro */
+  --inkT2: #c5ced8; /* texto apagado sobre fondo oscuro (días) */
+  --past: #9aa6b1; /* citas ya pasadas */
+  --wait: #c9b9a6; /* punto de "conectando" */
+
+  /* Letra */
+  --font: Archivo, 'Arial Narrow', system-ui, sans-serif;
+  --st-titulo: 68%; /* títulos y horas grandes */
+  --st-rotulo: 72%; /* rótulos, nombres de marca, botones de navegación */
+  --st-numero: 76%; /* números y horas pequeñas */
 }
 * {
   box-sizing: border-box;
@@ -22,7 +40,7 @@ body {
   margin: 0;
   background: var(--tile);
   color: var(--ink);
-  font: 15px/1.45 Archivo, 'Arial Narrow', system-ui, sans-serif;
+  font: 15px/1.45 var(--font);
   -webkit-font-smoothing: antialiased;
 }
 button,
@@ -78,7 +96,7 @@ textarea:focus {
 .btn {
   border: 0;
   background: var(--ink);
-  color: #fff;
+  color: var(--white);
   border-radius: 4px;
   padding: 13px 16px;
   font-weight: 700;

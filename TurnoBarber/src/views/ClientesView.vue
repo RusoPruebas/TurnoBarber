@@ -4,9 +4,9 @@ import { useRoute, useRouter } from 'vue-router'
 import { useClientesStore } from '@/stores/clientes'
 import { useDarCitaStore } from '@/stores/darCita'
 import { normalizar, duracionCorta } from '@/lib/texto'
-import PanelDeslizante from '@/components/PanelDeslizante.vue'
-import ClienteFicha from '@/components/ClienteFicha.vue'
-import ClienteFormulario from '@/components/ClienteFormulario.vue'
+import PanelDeslizante from '@/components/comunes/PanelDeslizante.vue'
+import ClienteFicha from '@/components/clientes/ClienteFicha.vue'
+import ClienteFormulario from '@/components/clientes/ClienteFormulario.vue'
 
 const clientes = useClientesStore()
 const darCita = useDarCitaStore()
@@ -155,7 +155,7 @@ function alGuardar(cliente) {
 }
 .vacio b {
   display: block;
-  font-stretch: 70%;
+  font-stretch: var(--st-rotulo);
   font-weight: 800;
   font-size: 24px;
   margin-bottom: 6px;
@@ -181,7 +181,7 @@ function alGuardar(cliente) {
   border-bottom: 1px solid var(--line2);
 }
 .letra {
-  font-stretch: 66%;
+  font-stretch: var(--st-titulo);
   font-weight: 800;
   font-size: 30px;
   color: var(--bb);
@@ -208,7 +208,7 @@ function alGuardar(cliente) {
 }
 .texto b {
   display: block;
-  font-stretch: 76%;
+  font-stretch: var(--st-numero);
   font-size: 18px;
   font-weight: 700;
   white-space: nowrap;
@@ -225,7 +225,7 @@ function alGuardar(cliente) {
 }
 .fila em {
   font-style: normal;
-  font-stretch: 68%;
+  font-stretch: var(--st-titulo);
   font-size: 22px;
   font-weight: 700;
   color: var(--ink2);
