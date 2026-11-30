@@ -12,7 +12,12 @@ import { fueraDeHorario } from '@/lib/huecos'
 import { cadaTexto, diaCortoConAno } from '@/lib/repeticion'
 import { tieneTelefono } from '@/lib/whatsapp'
 import BotonWhatsApp from '@/components/comunes/BotonWhatsApp.vue'
-import { MENSAJE_ANULACION, MENSAJE_ANULACION_SERIE, MENSAJE_RECORDATORIO, rellenar } from '@/lib/mensajes'
+import {
+  MENSAJE_ANULACION,
+  MENSAJE_ANULACION_SERIE,
+  MENSAJE_RECORDATORIO,
+  rellenar,
+} from '@/lib/mensajes'
 import EnviarMensaje from '@/components/comunes/EnviarMensaje.vue'
 
 const props = defineProps({ citaId: { type: String, required: true } })
@@ -26,7 +31,9 @@ const darCita = useDarCitaStore()
 const router = useRouter()
 
 const cita = computed(() => citas.porId[props.citaId])
-const cliente = computed(() => (cita.value?.cliente_id ? clientes.porId[cita.value.cliente_id] : null))
+const cliente = computed(() =>
+  cita.value?.cliente_id ? clientes.porId[cita.value.cliente_id] : null,
+)
 const siguientes = computed(() => citas.siguientesDeSerie(cita.value))
 const futura = computed(() => {
   const c = cita.value
@@ -67,7 +74,10 @@ async function anular(todas) {
   try {
     await citas.borrar(ids)
     if (copia.fecha > hoy() || (copia.fecha === hoy() && copia.inicio > minutosAhora())) {
-      anulada.value = { cita: copia, mensaje: rellenar(todas ? MENSAJE_ANULACION_SERIE : MENSAJE_ANULACION, copia) }
+      anulada.value = {
+        cita: copia,
+        mensaje: rellenar(todas ? MENSAJE_ANULACION_SERIE : MENSAJE_ANULACION, copia),
+      }
     } else {
       avisos.mostrar('Cita anulada')
       emit('cerrar')
@@ -81,16 +91,24 @@ async function anular(todas) {
 </script>
 
 <template>
-  <EnviarMensaje v-if="anulada" :cita="anulada.cita" :mensaje="anulada.mensaje" anulada @listo="emit('cerrar')" />
+  <EnviarMensaje
+    v-if="anulada"
+    :cita="anulada.cita"
+    :mensaje="anulada.mensaje"
+    anulada
+    @listo="emit('cerrar')"
+  />
 
   <div v-else-if="cita" class="detalle">
     <div class="grande">{{ hora(cita.inicio) }}</div>
-    <p class="mut">{{ conMayuscula(diaLargo(cita.fecha)) }}, hasta las {{ hora(cita.inicio + cita.duracion) }}.</p>
+    <p class="mut">
+      {{ conMayuscula(diaLargo(cita.fecha)) }}, hasta las {{ hora(cita.inicio + cita.duracion) }}.
+    </p>
 
     <p v-if="fuera" class="nota roja">Esta cita queda fuera de tu horario. Muévela a otra hora.</p>
     <p v-if="cita.auto" class="nota">
-      La puso la app por adelantado porque se repite. Cuando {{ cita.nombre?.split(' ')[0] }} te la confirme, márcala como
-      confirmada.
+      La puso la app por adelantado porque se repite. Cuando {{ cita.nombre?.split(' ')[0] }} te la
+      confirme, márcala como confirmada.
     </p>
 
     <dl class="datos">
@@ -98,7 +116,11 @@ async function anular(todas) {
         <dt>Se repite</dt>
         <dd>
           {{ conMayuscula(cadaTexto(cita.serie_cada, cita.serie_unidad)) }}.
-          {{ siguientes.length ? `Le quedan ${siguientes.length} más, la siguiente el ${diaCortoConAno(siguientes[0].fecha)}.` : 'Es la última.' }}
+          {{
+            siguientes.length
+              ? `Le quedan ${siguientes.length} más, la siguiente el ${diaCortoConAno(siguientes[0].fecha)}.`
+              : 'Es la última.'
+          }}
         </dd>
       </div>
       <div v-if="cita.servicio">
@@ -116,10 +138,20 @@ async function anular(todas) {
     </dl>
 
     <div class="botones">
-      <button v-if="cita.auto && futura" class="btn" type="button" :disabled="trabajando" @click="confirmar">
+      <button
+        v-if="cita.auto && futura"
+        class="btn"
+        type="button"
+        :disabled="trabajando"
+        @click="confirmar"
+      >
         Marcar como confirmada
       </button>
-      <BotonWhatsApp v-if="futura && tieneTelefono(cita.telefono)" :telefono="cita.telefono" :texto="recordatorio">
+      <BotonWhatsApp
+        v-if="futura && tieneTelefono(cita.telefono)"
+        :telefono="cita.telefono"
+        :texto="recordatorio"
+      >
         Mandar recordatorio
       </BotonWhatsApp>
       <div class="fila">
@@ -127,24 +159,37 @@ async function anular(todas) {
         <button v-if="cliente" class="btn hueco" type="button" @click="verFicha">Ficha</button>
       </div>
 
-      <button v-if="!confirmando" class="btn peligro" type="button" @click="confirmando = true">Anular cita</button>
+      <button v-if="!confirmando" class="btn peligro" type="button" @click="confirmando = true">
+        Anular cita
+      </button>
       <div v-else class="confirmar">
         <template v-if="siguientes.length">
           <b>¿Qué anulas?</b>
-          <p>Esta cita se repite {{ cadaTexto(cita.serie_cada, cita.serie_unidad) }} y le quedan {{ siguientes.length }} más.</p>
+          <p>
+            Esta cita se repite {{ cadaTexto(cita.serie_cada, cita.serie_unidad) }} y le quedan
+            {{ siguientes.length }} más.
+          </p>
           <div class="columna">
-            <button class="btn rojo" type="button" :disabled="trabajando" @click="anular(false)">Solo esta</button>
+            <button class="btn rojo" type="button" :disabled="trabajando" @click="anular(false)">
+              Solo esta
+            </button>
             <button class="btn rojo" type="button" :disabled="trabajando" @click="anular(true)">
               Esta y las {{ siguientes.length }} siguientes
             </button>
-            <button class="btn hueco" type="button" @click="confirmando = false">No anular nada</button>
+            <button class="btn hueco" type="button" @click="confirmando = false">
+              No anular nada
+            </button>
           </div>
         </template>
         <template v-else>
           <b>¿Anular la cita de las {{ hora(cita.inicio) }}?</b>
           <div class="fila">
-            <button class="btn hueco" type="button" @click="confirmando = false">No, dejarla</button>
-            <button class="btn rojo" type="button" :disabled="trabajando" @click="anular(false)">Anular</button>
+            <button class="btn hueco" type="button" @click="confirmando = false">
+              No, dejarla
+            </button>
+            <button class="btn rojo" type="button" :disabled="trabajando" @click="anular(false)">
+              Anular
+            </button>
           </div>
         </template>
       </div>

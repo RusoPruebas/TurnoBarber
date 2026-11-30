@@ -6,13 +6,25 @@ import { useCitasStore } from '@/stores/citas'
 import { useDarCitaStore } from '@/stores/darCita'
 import { useAvisosStore } from '@/stores/avisos'
 import { useEsEscritorio } from '@/composables/useEsEscritorio'
-import { aFecha, conMayuscula, diaCorto, diaLargo, hoy, hora, lunesDe, minutosAhora, sumarDias } from '@/lib/fechas'
+import {
+  aFecha,
+  conMayuscula,
+  diaCorto,
+  diaLargo,
+  hoy,
+  hora,
+  lunesDe,
+  minutosAhora,
+  sumarDias,
+} from '@/lib/fechas'
 import { citasDelDia, fueraDeHorario, horasLibres, tramosDelDia } from '@/lib/huecos'
 import { duracionCorta, duracionLarga } from '@/lib/texto'
 import SemanaTira from '@/components/agenda/SemanaTira.vue'
 import LineaDelDia from '@/components/agenda/LineaDelDia.vue'
 import VistaSemana from '@/components/agenda/VistaSemana.vue'
 import CitaDetalle from '@/components/agenda/CitaDetalle.vue'
+import HuecosLibres from '@/components/agenda/HuecosLibres.vue'
+import InstalarApp from '@/components/comunes/InstalarApp.vue'
 import PanelDeslizante from '@/components/comunes/PanelDeslizante.vue'
 
 const route = useRoute()
@@ -24,7 +36,9 @@ const avisos = useAvisosStore()
 const esEscritorio = useEsEscritorio()
 
 // El día que se ve va en la dirección (?dia=2026-11-26), así al recargar no se pierde
-const dia = computed(() => (/^\d{4}-\d{2}-\d{2}$/.test(route.query.dia || '') ? route.query.dia : hoy()))
+const dia = computed(() =>
+  /^\d{4}-\d{2}-\d{2}$/.test(route.query.dia || '') ? route.query.dia : hoy(),
+)
 function irA(fecha) {
   router.replace({ query: fecha === hoy() ? {} : { dia: fecha } })
 }
@@ -54,9 +68,14 @@ const resumen = computed(() => {
   const delDia = citasDelDia(citas.lista, dia.value)
   const total = delDia.reduce((s, c) => s + c.duracion, 0)
   let texto
-  if (!tramos.length) texto = delDia.length ? `día cerrado, con ${delDia.length} cita${delDia.length > 1 ? 's' : ''}.` : 'día cerrado.'
+  if (!tramos.length)
+    texto = delDia.length
+      ? `día cerrado, con ${delDia.length} cita${delDia.length > 1 ? 's' : ''}.`
+      : 'día cerrado.'
   else {
-    texto = delDia.length ? `${delDia.length} cita${delDia.length > 1 ? 's' : ''}, ${duracionLarga(total)} ocupado.` : 'sin citas todavía.'
+    texto = delDia.length
+      ? `${delDia.length} cita${delDia.length > 1 ? 's' : ''}, ${duracionLarga(total)} ocupado.`
+      : 'sin citas todavía.'
     if (dia.value >= hoy()) {
       const libres = horasLibres(negocio.ajustes, citas.lista, dia.value, negocio.ajustes.durDef)
       texto += libres.length ? ` Primer hueco a las ${hora(libres[0])}.` : ' No queda hueco.'
@@ -71,13 +90,18 @@ const fuera = computed(() => {
   const hoyTexto = hoy()
   const ahora = minutosAhora()
   return citas.lista
-    .filter((c) => (c.fecha > hoyTexto || (c.fecha === hoyTexto && c.inicio > ahora)) && fueraDeHorario(negocio.ajustes, c))
+    .filter(
+      (c) =>
+        (c.fecha > hoyTexto || (c.fecha === hoyTexto && c.inicio > ahora)) &&
+        fueraDeHorario(negocio.ajustes, c),
+    )
     .sort((a, b) => (a.fecha + a.inicio).localeCompare(b.fecha + b.inicio))
 })
 
 // Paneles
 const citaAbierta = ref(null)
 const verFuera = ref(false)
+const verHuecos = ref(false)
 const tituloCita = computed(() => citas.porId[citaAbierta.value]?.nombre ?? '')
 
 function abrirCita(id) {
@@ -93,6 +117,10 @@ function alElegirHora(fecha, minutos) {
   if (esEscritorio.value && fecha !== dia.value) irA(fecha)
   darCita.abrir({ fecha, inicio: minutos })
 }
+function elegirHueco(fecha, minutos) {
+  verHuecos.value = false
+  alElegirHora(fecha, minutos)
+}
 </script>
 
 <template>
@@ -102,34 +130,79 @@ function alElegirHora(fecha, minutos) {
       <div class="controles">
         <button v-if="!enHoy" class="lnk" type="button" @click="irA(hoy())">Volver a hoy</button>
         <template v-if="esEscritorio">
-          <button class="flecha" type="button" aria-label="Semana anterior" @click="irA(sumarDias(dia, -7))">‹</button>
-          <button class="flecha" type="button" aria-label="Semana siguiente" @click="irA(sumarDias(dia, 7))">›</button>
+          <button
+            class="flecha"
+            type="button"
+            aria-label="Semana anterior"
+            @click="irA(sumarDias(dia, -7))"
+          >
+            ‹
+          </button>
+          <button
+            class="flecha"
+            type="button"
+            aria-label="Semana siguiente"
+            @click="irA(sumarDias(dia, 7))"
+          >
+            ›
+          </button>
         </template>
       </div>
     </div>
-    <p class="resumen">{{ resumen }}</p>
+    <div class="linea-resumen">
+      <p class="resumen">{{ resumen }}</p>
+      <button class="btn-huecos" type="button" @click="verHuecos = true">Huecos libres</button>
+    </div>
     <button v-if="fuera.length" class="alerta" type="button" @click="verFuera = true">
-      {{ fuera.length === 1 ? 'Una cita queda' : `${fuera.length} citas quedan` }} fuera de tu horario. Revisar
+      {{ fuera.length === 1 ? 'Una cita queda' : `${fuera.length} citas quedan` }} fuera de tu
+      horario. Revisar
     </button>
 
-    <VistaSemana v-if="esEscritorio" :fecha="dia" @elegir="irA" @cita="abrirCita" @hora="alElegirHora" />
+    <InstalarApp aviso class="solo-movil" />
+
+    <VistaSemana
+      v-if="esEscritorio"
+      :fecha="dia"
+      @elegir="irA"
+      @cita="abrirCita"
+      @hora="alElegirHora"
+    />
     <template v-else>
       <SemanaTira :fecha="dia" @elegir="irA" />
       <LineaDelDia :fecha="dia" @cita="abrirCita" @hora="alElegirHora" />
     </template>
 
     <PanelDeslizante :abierto="!!citaAbierta" :titulo="tituloCita" @cerrar="citaAbierta = null">
-      <CitaDetalle v-if="citaAbierta" :key="citaAbierta" :cita-id="citaAbierta" @cerrar="citaAbierta = null" />
+      <CitaDetalle
+        v-if="citaAbierta"
+        :key="citaAbierta"
+        :cita-id="citaAbierta"
+        @cerrar="citaAbierta = null"
+      />
+    </PanelDeslizante>
+
+    <PanelDeslizante :abierto="verHuecos" titulo="Huecos libres" @cerrar="verHuecos = false">
+      <HuecosLibres v-if="verHuecos" @hora="elegirHueco" />
     </PanelDeslizante>
 
     <PanelDeslizante :abierto="verFuera" titulo="Citas fuera de horario" @cerrar="verFuera = false">
       <p class="mut">
-        Caen en un día cerrado o fuera de tus horas, normalmente porque has cambiado el horario. Toca cada una para moverla.
+        Caen en un día cerrado o fuera de tus horas, normalmente porque has cambiado el horario.
+        Toca cada una para moverla.
       </p>
-      <button v-for="c in fuera" :key="c.id" type="button" class="fila-fuera" @click="abrirCita(c.id)">
+      <button
+        v-for="c in fuera"
+        :key="c.id"
+        type="button"
+        class="fila-fuera"
+        @click="abrirCita(c.id)"
+      >
         <span>
           <b>{{ c.nombre }}</b>
-          <small>{{ conMayuscula(diaCorto(c.fecha)) }}, {{ hora(c.inicio) }}{{ c.serie_id ? ', se repite' : '' }}</small>
+          <small
+            >{{ conMayuscula(diaCorto(c.fecha)) }}, {{ hora(c.inicio)
+            }}{{ c.serie_id ? ', se repite' : '' }}</small
+          >
         </span>
         <em>{{ duracionCorta(c.duracion) }}</em>
       </button>
@@ -142,7 +215,10 @@ function alElegirHora(fecha, minutos) {
 .agenda {
   display: flex;
   flex-direction: column;
-  height: calc(100dvh - var(--alto-cabecera) - env(safe-area-inset-top, 0px) - var(--alto-barra) - env(safe-area-inset-bottom, 0px));
+  height: calc(
+    100dvh - var(--alto-cabecera) - env(safe-area-inset-top, 0px) - var(--alto-barra) -
+      env(safe-area-inset-bottom, 0px)
+  );
 }
 .cabeza {
   display: flex;
@@ -176,10 +252,31 @@ h1 {
 .flecha:hover {
   background: var(--paper);
 }
-.resumen {
+.linea-resumen {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
   margin: 4px 16px 0;
+}
+.resumen {
+  margin: 0;
   color: var(--ink2);
   font-size: 13.5px;
+}
+.btn-huecos {
+  flex: none;
+  border: 1px solid var(--line);
+  background: var(--paper);
+  border-radius: 4px;
+  padding: 7px 11px;
+  min-height: 36px;
+  font-weight: 700;
+  font-size: 13.5px;
+  color: var(--ink);
+}
+.btn-huecos:hover {
+  border-color: var(--ink);
 }
 .alerta {
   align-self: flex-start;

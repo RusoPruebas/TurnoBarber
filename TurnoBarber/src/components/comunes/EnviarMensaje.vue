@@ -45,7 +45,9 @@ async function copiar() {
     </label>
 
     <div class="botones">
-      <BotonWhatsApp v-if="conTelefono" :telefono="cita.telefono" :texto="texto">Enviar por WhatsApp</BotonWhatsApp>
+      <BotonWhatsApp v-if="conTelefono" :telefono="cita.telefono" :texto="texto"
+        >Enviar por WhatsApp</BotonWhatsApp
+      >
       <p v-else class="nota">No tiene teléfono guardado. Copia el mensaje y pégalo en su chat.</p>
       <div class="fila">
         <button class="btn hueco" type="button" @click="copiar">Copiar mensaje</button>

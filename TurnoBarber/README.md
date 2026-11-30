@@ -10,10 +10,14 @@ Agenda web para barberías: clientes, citas, huecos libres y avisos por WhatsApp
 - **Agenda**: vista de día en el móvil y de semana en el ordenador, con línea de "ahora" y aviso de citas fuera de horario.
 - **Dar cita**: eliges cliente (o lo creas), la app te enseña solo las horas libres según el horario y la duración, y al final te deja mandar la confirmación por WhatsApp.
 - **Citas que se repiten**: cada N semanas o meses, hasta la fecha que pongas. Si alguna choca, propone la hora libre más cercana y decides tú.
+- **Huecos libres**: botón en la agenda con los próximos días libres para un servicio de la duración que elijas, y un texto listo para pegar en el chat ("Tengo hueco: Hoy: 16:30, 17:30…"). Propone pocas horas y repartidas por el día; tocando una hora se da la cita.
 - **Mover y anular** una cita o toda la serie, con su mensaje de WhatsApp.
 - **Sincronización en tiempo real** entre dispositivos.
 - **Ajustes**: nombre, barbería, horario por día (con descanso), paso de la agenda, duración por defecto, plantilla del mensaje y cómo abrir WhatsApp en el ordenador (web o app).
 - **Cuentas**: cada barbería ve solo sus datos. No hay registro público: las cuentas las crea el administrador.
+- **Panel de administrador** (`/admin`, solo para el administrador): lista de barberías con estado y recuentos, dar de alta con contraseña provisional, poner otra contraseña provisional, desactivar y reactivar. Nunca muestra datos de clientes.
+- **App instalable (PWA)**: se puede instalar en el móvil y abre aunque no haya conexión (los datos sí necesitan internet). En la agenda del móvil sale un aviso para instalarla, y en Ajustes está la explicación.
+- **Contraseña provisional**: quien entra con ella tiene que poner una propia antes de usar la app.
 
 ## Tecnología
 
@@ -58,18 +62,23 @@ src/
   main.js            Arranque: crea la app, Pinia y el router
   App.vue            Marco general: barra lateral, cabecera, panel de dar cita y avisos
   router/            Rutas y guardián de sesión; carga los datos al entrar
-  views/             Pantallas: Entrar, Agenda, Clientes, Ajustes
+  views/             Pantallas: Entrar, Cambiar contraseña, Agenda, Clientes, Ajustes, Admin
   components/        Piezas de la interfaz
     estructura/      Marco de la app: cabecera, barra lateral, menú, navegación, logo
     comunes/         Piezas que se usan en varios sitios: panel, avisos, WhatsApp, duración
     clientes/        Ficha y formulario de cliente
+    admin/           Panel de administrador: ficha, alta, datos de acceso, estado
     agenda/          Día, semana, línea del día, detalle de cita
     darcita/         Pasos para dar una cita
   stores/            Datos y llamadas a Supabase (sesión, negocio, clientes, citas, tiempo real…)
   lib/               Lógica pura, sin pantalla: fechas, huecos, repeticiones, mensajes, WhatsApp
   composables/       Utilidades reactivas (hora actual, si es escritorio)
   assets/base.css    Estilos generales y variables de color y letra (todas aquí)
-public/              Favicon (la navaja)
+public/              Favicon, manifiesto de la PWA e iconos de la app (iconos/)
+pwa/sw.js            Plantilla del service worker (la build la convierte en dist/sw.js)
+supabase/
+  admin.sql          SQL del panel de administrador
+  functions/admin/   Función del servidor del panel (la única que usa la clave secreta)
 wrangler.jsonc       Configuración de Cloudflare
 ```
 
@@ -93,6 +102,21 @@ Las tablas están en la publicación `supabase_realtime` para la sincronización
 
 En **Authentication** está desactivado "Allow new users to sign up".
 
+### Panel de administrador
+
+- Quién es administrador se guarda en `app_metadata.admin` del usuario, que solo se puede cambiar desde el servidor (ver `supabase/admin.sql`).
+- La app no usa nunca la clave secreta. Todo lo del panel pasa por la Edge Function `admin`, que comprueba la sesión y que quien llama es administrador antes de hacer nada.
+- Los recuentos salen de la función SQL `admin_recuentos()`, que solo puede ejecutar el servidor y solo devuelve números.
+- Desactivar una cuenta la bloquea en Supabase Auth; sus datos no se tocan.
+- Las cuentas nuevas y las contraseñas provisionales llevan `user_metadata.cambiar_clave = true`, y la app manda a `/cambiar-clave` hasta que se pone una propia.
+
+Para montarlo:
+
+1. Ejecutar `supabase/admin.sql` en el SQL Editor, con tu correo en el primer paso.
+2. En **Edge Functions**, crear la función `admin` con el código de `supabase/functions/admin/index.ts`.
+3. En los ajustes de esa función, desactivar la verificación de JWT: la función la hace ella misma.
+4. Cerrar sesión y volver a entrar para que la app vea que eres administrador.
+
 ## Publicación
 
 Cada push a `main` se publica solo en Cloudflare Workers. En el panel de Cloudflare:
@@ -102,6 +126,16 @@ Cada push a `main` se publica solo en Cloudflare Workers. En el panel de Cloudfl
 - Variables **de build** (no de runtime): `VITE_SUPABASE_URL`, `VITE_SUPABASE_PUBLISHABLE_KEY` y `NODE_VERSION=22`.
 
 `wrangler.jsonc` sirve `dist/` y manda cualquier ruta a `index.html` para que funcione el router.
+
+## PWA
+
+- `public/manifest.webmanifest`: nombre, colores e iconos de la app instalada.
+- `public/iconos/`: iconos sacados de la navaja (normal, "maskable" para Android y el de iPhone). `icono.svg` es el original.
+- `pwa/sw.js`: el service worker. Al hacer `npm run build`, un pequeño plugin de `vite.config.js` le pone la lista de ficheros de esa build y una versión, y lo guarda como `dist/sw.js`. Solo se registra en la versión publicada, no con `npm run dev`.
+- Qué guarda en el móvil: la propia app (HTML, JS, CSS, iconos y la letra). Las peticiones a Supabase van siempre a internet.
+- Al abrir la app pide primero la versión nueva a internet; si en 4 segundos no llega (sin conexión, bloqueos de los días de fútbol…), abre la guardada.
+- Cada build nueva tiene su propia versión: el móvil la descarga sola y la usa la siguiente vez que se abra la app.
+- `src/lib/instalar.js` y `InstalarApp.vue`: el botón "Instalar" en Android/Chrome y la explicación de Compartir > Añadir a pantalla de inicio en iPhone.
 
 ## Privacidad
 
@@ -117,13 +151,11 @@ Cada push a `main` se publica solo en Cloudflare Workers. En el panel de Cloudfl
 
 ## Pendiente
 
-1. Panel de administrador (`/admin`): lista de barberías, alta de cuentas, desactivar, contraseña provisional y recuentos, con una Edge Function que guarde la clave secreta en el servidor.
-2. Texto de huecos libres para pegar en WhatsApp.
-3. PWA: instalable, con iconos y funcionamiento sin conexión.
-4. Retoques: mostrar "Sincronizado" solo si hay problemas; quizá quitar WhatsApp Web.
-5. Cifrado de extremo a extremo de los datos de clientes.
-6. Correo propio (SMTP): recuperar contraseña, invitaciones y plantillas en español.
+1. Retoques: mostrar "Sincronizado" solo si hay problemas; quizá quitar WhatsApp Web.
+2. Cifrado de extremo a extremo de los datos de clientes.
+3. Correo propio (SMTP): recuperar contraseña, invitaciones y plantillas en español.
 
 Orden del código:
 
 - Tests con Vitest para `lib/` (huecos, repeticiones, fechas).
+- Cuenta de administrador sin agenda ni clientes (al final).

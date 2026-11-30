@@ -64,7 +64,11 @@ async function guardar({ fecha, inicio, duracion, servicio, regla, moverTodas })
   guardando.value = true
   try {
     const datosCliente = cliente.value
-      ? { cliente_id: cliente.value.id, nombre: cliente.value.nombre, telefono: cliente.value.telefono }
+      ? {
+          cliente_id: cliente.value.id,
+          nombre: cliente.value.nombre,
+          telefono: cliente.value.telefono,
+        }
       : {}
     if (citaMover) {
       const siguientes = citas.siguientesDeSerie(citaMover)
@@ -72,14 +76,24 @@ async function guardar({ fecha, inicio, duracion, servicio, regla, moverTodas })
       if (moverTodas && siguientes.length) {
         // Toda la serie: se guarda junta más adelante, en el orden que evita choques entre ellas
         const delta = diasEntre(citaMover.fecha, fecha)
-        const propuestas = siguientes.map((s) => ({ id: s.id, fecha: sumarDias(s.fecha, delta), inicio, duracion }))
+        const propuestas = siguientes.map((s) => ({
+          id: s.id,
+          fecha: sumarDias(s.fecha, delta),
+          inicio,
+          duracion,
+        }))
         const excluir = new Set([citaMover.id, ...siguientes.map((s) => s.id)])
         return preparar(cambiada, propuestas, excluir, true, delta)
       }
       return terminar(await citas.guardar(cambiada), MENSAJE_CAMBIO, [], 'Cita movida')
     }
     const nueva = { ...datosCliente, fecha, inicio, duracion, servicio }
-    if (regla) Object.assign(nueva, { serie_id: crypto.randomUUID(), serie_cada: regla.cada, serie_unidad: regla.unidad })
+    if (regla)
+      Object.assign(nueva, {
+        serie_id: crypto.randomUUID(),
+        serie_cada: regla.cada,
+        serie_unidad: regla.unidad,
+      })
     const primera = await citas.guardar(nueva)
     if (regla) {
       const propuestas = fechasSiguientes(fecha, regla).map((f) => ({ fecha: f, inicio, duracion }))
@@ -102,7 +116,9 @@ async function guardar({ fecha, inicio, duracion, servicio, regla, moverTodas })
 function preparar(primera, propuestas, excluir, moviendo, delta) {
   const disponibles = citas.lista.filter((c) => !excluir.has(c.id))
   for (const p of propuestas) {
-    p.ok = p.fecha >= hoy() && horasLibres(negocio.ajustes, disponibles, p.fecha, p.duracion).includes(p.inicio)
+    p.ok =
+      p.fecha >= hoy() &&
+      horasLibres(negocio.ajustes, disponibles, p.fecha, p.duracion).includes(p.inicio)
     if (!p.ok) {
       p.alternativas = alternativas(negocio.ajustes, disponibles, p.fecha, p.inicio, p.duracion)
       p.eleccion = p.alternativas.length ? 0 : -1
@@ -160,9 +176,15 @@ async function guardarSerie() {
       }
     }
     if (haciaDelante) primera = await citas.guardar(primera)
-    if (fallidas) avisos.mostrar(`${fallidas} no se han podido guardar porque el hueco ya estaba ocupado`)
+    if (fallidas)
+      avisos.mostrar(`${fallidas} no se han podido guardar porque el hueco ya estaba ocupado`)
     hechas.sort((a, b) => (a.fecha + a.inicio).localeCompare(b.fecha + b.inicio))
-    terminar(primera, moviendo ? MENSAJE_CAMBIO : null, hechas, moviendo ? 'Citas movidas' : 'Citas guardadas')
+    terminar(
+      primera,
+      moviendo ? MENSAJE_CAMBIO : null,
+      hechas,
+      moviendo ? 'Citas movidas' : 'Citas guardadas',
+    )
   } catch (e) {
     console.warn(e)
     avisos.mostrar(
@@ -181,8 +203,15 @@ async function descartarRepetidas() {
   guardando.value = true
   try {
     // Moviendo: solo se mueve la primera. Creando: se queda solo la primera, sin marca de serie
-    const guardada = await citas.guardar(moviendo ? primera : { ...primera, serie_id: null, serie_cada: null, serie_unidad: null })
-    terminar(guardada, moviendo ? MENSAJE_CAMBIO : null, [], moviendo ? 'Cita movida' : 'Cita guardada')
+    const guardada = await citas.guardar(
+      moviendo ? primera : { ...primera, serie_id: null, serie_cada: null, serie_unidad: null },
+    )
+    terminar(
+      guardada,
+      moviendo ? MENSAJE_CAMBIO : null,
+      [],
+      moviendo ? 'Cita movida' : 'Cita guardada',
+    )
   } catch (e) {
     console.warn(e)
     avisos.mostrar('No se ha podido guardar. Vuelve a intentarlo.')
@@ -208,8 +237,18 @@ function terminar(cita, plantilla, siguientes, titulo) {
 </script>
 
 <template>
-  <ElegirCliente v-if="paso === 'cliente'" :fecha="op.fecha" :inicio="op.inicio" @elegido="elegirCliente" @nuevo="clienteNuevo" />
-  <ClienteFormulario v-else-if="paso === 'nuevo'" :sugerencia="textoNuevo" @guardado="elegirCliente" />
+  <ElegirCliente
+    v-if="paso === 'cliente'"
+    :fecha="op.fecha"
+    :inicio="op.inicio"
+    @elegido="elegirCliente"
+    @nuevo="clienteNuevo"
+  />
+  <ClienteFormulario
+    v-else-if="paso === 'nuevo'"
+    :sugerencia="textoNuevo"
+    @guardado="elegirCliente"
+  />
   <ElegirHora
     v-else-if="paso === 'hora'"
     :class="{ ocupado: guardando }"

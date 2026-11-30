@@ -37,7 +37,8 @@ async function colocar() {
   await nextTick()
   if (!caja.value) return
   const delDia = citasDelDia(citas.lista, props.fecha)
-  let objetivo = props.fecha === hoy() ? minutosAhora() - 40 : (delDia[0]?.inicio ?? franja.value.inicio) - 20
+  let objetivo =
+    props.fecha === hoy() ? minutosAhora() - 40 : (delDia[0]?.inicio ?? franja.value.inicio) - 20
   caja.value.scrollTop = Math.max(0, (objetivo - franja.value.inicio) * K)
 }
 onMounted(colocar)
@@ -47,8 +48,14 @@ watch(() => props.fecha, colocar)
 <template>
   <div ref="caja" class="caja">
     <div class="interior" :style="{ height: (franja.fin - franja.inicio) * K + 'px' }">
-      <div v-for="m in horas" :key="m" class="hora" :style="{ top: (m - franja.inicio) * K + 'px' }">
-        <b>{{ hora(m).slice(0, 2) }}</b>:00
+      <div
+        v-for="m in horas"
+        :key="m"
+        class="hora"
+        :style="{ top: (m - franja.inicio) * K + 'px' }"
+      >
+        <b>{{ hora(m).slice(0, 2) }}</b
+        >:00
       </div>
       <ColumnaDia
         class="col"

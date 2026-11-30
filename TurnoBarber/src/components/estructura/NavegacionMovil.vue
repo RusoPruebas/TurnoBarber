@@ -8,7 +8,9 @@ const darCita = useDarCitaStore()
   <nav class="barra" aria-label="Secciones">
     <RouterLink to="/" class="enlace" exact-active-class="activo">Agenda</RouterLink>
     <RouterLink to="/clientes" class="enlace" active-class="activo">Clientes</RouterLink>
-    <button class="dar-cita" type="button" @click="darCita.abrir()"><span aria-hidden="true">+</span>Dar cita</button>
+    <button class="dar-cita" type="button" @click="darCita.abrir()">
+      <span aria-hidden="true">+</span>Dar cita
+    </button>
   </nav>
 </template>
 

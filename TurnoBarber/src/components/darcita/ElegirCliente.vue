@@ -23,7 +23,11 @@ const resultados = computed(() => {
   const ultima = {}
   const hoyTexto = hoy()
   for (const c of citas.lista) {
-    if (c.cliente_id && c.fecha < hoyTexto && (!ultima[c.cliente_id] || c.fecha > ultima[c.cliente_id])) {
+    if (
+      c.cliente_id &&
+      c.fecha < hoyTexto &&
+      (!ultima[c.cliente_id] || c.fecha > ultima[c.cliente_id])
+    ) {
       ultima[c.cliente_id] = c.fecha
     }
   }
@@ -36,7 +40,11 @@ const resultados = computed(() => {
 <template>
   <div>
     <p class="mut">
-      {{ fecha && inicio != null ? `Para el ${diaCorto(fecha)} a las ${hora(inicio)}.` : 'Busca a quien te ha escrito.' }}
+      {{
+        fecha && inicio != null
+          ? `Para el ${diaCorto(fecha)} a las ${hora(inicio)}.`
+          : 'Busca a quien te ha escrito.'
+      }}
     </p>
     <label class="oculto" for="dc-buscar">Buscar cliente</label>
     <input
@@ -49,7 +57,13 @@ const resultados = computed(() => {
       autocomplete="off"
     />
     <div class="lista">
-      <button v-for="c in resultados" :key="c.id" type="button" class="fila" @click="emit('elegido', c)">
+      <button
+        v-for="c in resultados"
+        :key="c.id"
+        type="button"
+        class="fila"
+        @click="emit('elegido', c)"
+      >
         <span class="texto">
           <b>{{ c.nombre }}</b>
           <small>{{ c.telefono || 'Sin teléfono' }}{{ c.servicio ? ', ' + c.servicio : '' }}</small>
@@ -60,7 +74,9 @@ const resultados = computed(() => {
         {{ clientes.lista.length ? 'No está en tu lista.' : 'Aún no tienes clientes guardados.' }}
       </p>
     </div>
-    <button class="btn hueco nuevo" type="button" @click="emit('nuevo', busqueda)">Es un cliente nuevo</button>
+    <button class="btn hueco nuevo" type="button" @click="emit('nuevo', busqueda)">
+      Es un cliente nuevo
+    </button>
   </div>
 </template>
 

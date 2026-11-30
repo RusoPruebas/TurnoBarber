@@ -91,7 +91,11 @@ async function borrar() {
     </label>
     <label class="campo">
       <span>Notas</span>
-      <textarea v-model="form.notas" rows="3" placeholder="Del 2 por los lados, no le gusta corto arriba…"></textarea>
+      <textarea
+        v-model="form.notas"
+        rows="3"
+        placeholder="Del 2 por los lados, no le gusta corto arriba…"
+      ></textarea>
       <small class="ayuda">No apuntes datos de salud, como alergias o enfermedades.</small>
     </label>
 
@@ -102,15 +106,24 @@ async function borrar() {
         {{ guardando ? 'Guardando…' : 'Guardar cliente' }}
       </button>
       <template v-if="!esNuevo">
-        <button v-if="!confirmandoBorrar" class="btn peligro" type="button" @click="confirmandoBorrar = true">
+        <button
+          v-if="!confirmandoBorrar"
+          class="btn peligro"
+          type="button"
+          @click="confirmandoBorrar = true"
+        >
           Borrar cliente
         </button>
         <div v-else class="confirmar">
           <b>¿Borrar a {{ form.nombre }}?</b>
           <p>Sus citas se quedarán en la agenda.</p>
           <div class="fila">
-            <button class="btn hueco" type="button" @click="confirmandoBorrar = false">No, dejarlo</button>
-            <button class="btn rojo" type="button" :disabled="guardando" @click="borrar">Borrar</button>
+            <button class="btn hueco" type="button" @click="confirmandoBorrar = false">
+              No, dejarlo
+            </button>
+            <button class="btn rojo" type="button" :disabled="guardando" @click="borrar">
+              Borrar
+            </button>
           </div>
         </div>
       </template>

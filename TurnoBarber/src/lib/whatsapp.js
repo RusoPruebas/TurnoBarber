@@ -27,11 +27,25 @@ export function enlaceWhatsApp(telefono, texto = '', modoOrdenador = 'web') {
   const numero = numeroWhatsApp(telefono)
   const conTexto = texto ? '&text=' + encodeURIComponent(texto) : ''
   if (esMovil()) {
-    return { href: `https://wa.me/${numero}${texto ? '?text=' + encodeURIComponent(texto) : ''}`, target: '_blank' }
+    return {
+      href: `https://wa.me/${numero}${texto ? '?text=' + encodeURIComponent(texto) : ''}`,
+      target: '_blank',
+    }
   }
   if (modoOrdenador === 'app') {
     // Protocolo de la aplicación de escritorio: no abre pestañas
     return { href: `whatsapp://send?phone=${numero}${conTexto}`, target: '_self' }
   }
-  return { href: `https://web.whatsapp.com/send?phone=${numero}${conTexto}`, target: PESTANA_WHATSAPP }
+  return {
+    href: `https://web.whatsapp.com/send?phone=${numero}${conTexto}`,
+    target: PESTANA_WHATSAPP,
+  }
+}
+
+// Enlace para mandar un texto eligiendo el chat en WhatsApp (sin teléfono fijo)
+export function enlaceCompartir(texto, modoOrdenador = 'web') {
+  const t = encodeURIComponent(texto)
+  if (esMovil()) return { href: `https://wa.me/?text=${t}`, target: '_blank' }
+  if (modoOrdenador === 'app') return { href: `whatsapp://send?text=${t}`, target: '_self' }
+  return { href: `https://web.whatsapp.com/send?text=${t}`, target: PESTANA_WHATSAPP }
 }

@@ -8,14 +8,34 @@ import EntrarView from '@/views/EntrarView.vue'
 import AgendaView from '@/views/AgendaView.vue'
 import ClientesView from '@/views/ClientesView.vue'
 import AjustesView from '@/views/AjustesView.vue'
+import AdminView from '@/views/AdminView.vue'
+import CambiarClaveView from '@/views/CambiarClaveView.vue'
 
 const router = createRouter({
   history: createWebHistory(import.meta.env.BASE_URL),
   routes: [
     { path: '/entrar', name: 'entrar', component: EntrarView },
-    { path: '/', name: 'agenda', component: AgendaView, meta: { requiereSesion: true, pantallaCompleta: true } },
-    { path: '/clientes', name: 'clientes', component: ClientesView, meta: { requiereSesion: true } },
+    {
+      path: '/',
+      name: 'agenda',
+      component: AgendaView,
+      meta: { requiereSesion: true, pantallaCompleta: true },
+    },
+    {
+      path: '/clientes',
+      name: 'clientes',
+      component: ClientesView,
+      meta: { requiereSesion: true },
+    },
     { path: '/ajustes', name: 'ajustes', component: AjustesView, meta: { requiereSesion: true } },
+    {
+      path: '/admin',
+      name: 'admin',
+      component: AdminView,
+      meta: { requiereSesion: true, requiereAdmin: true },
+    },
+    // Sin el marco de la app: se ve sola, como la pantalla de entrar
+    { path: '/cambiar-clave', name: 'cambiar-clave', component: CambiarClaveView },
     { path: '/:pathMatch(.*)*', redirect: '/' },
   ],
 })
@@ -32,8 +52,16 @@ router.beforeEach(async (destino) => {
   const sesion = useSesionStore()
   await sesion.esperarLista()
   if (destino.name === 'entrar' && sesion.usuario) return { name: 'agenda' }
+  // Con contraseña provisional, lo primero es poner una propia
+  if (destino.name === 'cambiar-clave') {
+    if (!sesion.usuario) return { name: 'entrar' }
+    if (!sesion.debeCambiarClave) return { name: 'agenda' }
+    return
+  }
   if (!destino.meta.requiereSesion) return
   if (!sesion.usuario) return { name: 'entrar' }
+  if (sesion.debeCambiarClave) return { name: 'cambiar-clave' }
+  if (destino.meta.requiereAdmin && !sesion.esAdmin) return { name: 'agenda' }
   try {
     await cargarDatos()
   } catch {

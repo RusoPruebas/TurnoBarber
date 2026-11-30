@@ -59,7 +59,11 @@ export const useNegocioStore = defineStore('negocio', () => {
   // Vuelve a leer el negocio (por ejemplo, al volver a la app tras un rato)
   async function recargar() {
     if (!negocio.value) return
-    const { data, error: e } = await supabase.from('negocios').select('*').eq('id', negocio.value.id).single()
+    const { data, error: e } = await supabase
+      .from('negocios')
+      .select('*')
+      .eq('id', negocio.value.id)
+      .single()
     if (e) throw e
     negocio.value = data
   }
@@ -74,5 +78,17 @@ export const useNegocioStore = defineStore('negocio', () => {
     error.value = null
   }
 
-  return { negocio, error, nombre, titular, ajustes, asegurarCargado, cargar, recargar, guardar, aplicar, limpiar }
+  return {
+    negocio,
+    error,
+    nombre,
+    titular,
+    ajustes,
+    asegurarCargado,
+    cargar,
+    recargar,
+    guardar,
+    aplicar,
+    limpiar,
+  }
 })

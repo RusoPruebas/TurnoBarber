@@ -42,7 +42,12 @@ const franja = computed(() => {
 })
 
 // Píxeles por minuto para que quepa todo el día (entre 0,75 y 1,6)
-const k = computed(() => Math.max(0.75, Math.min(1.6, (altoDisponible.value - 170) / (franja.value.fin - franja.value.inicio))))
+const k = computed(() =>
+  Math.max(
+    0.75,
+    Math.min(1.6, (altoDisponible.value - 170) / (franja.value.fin - franja.value.inicio)),
+  ),
+)
 
 const horas = computed(() => {
   const h = []
@@ -77,7 +82,8 @@ async function colocar() {
   await nextTick()
   const c = caja.value
   if (!c || c.scrollHeight <= c.clientHeight + 4) return
-  if (dias.value.includes(hoy())) c.scrollTop = Math.max(0, (minutosAhora() - 60 - franja.value.inicio) * k.value)
+  if (dias.value.includes(hoy()))
+    c.scrollTop = Math.max(0, (minutosAhora() - 60 - franja.value.inicio) * k.value)
 }
 watch(() => lunesDe(props.fecha), colocar)
 </script>
@@ -101,8 +107,14 @@ watch(() => lunesDe(props.fecha), colocar)
     </div>
     <div class="cuerpo" :style="{ height: (franja.fin - franja.inicio) * k + 'px' }">
       <div class="horas">
-        <div v-for="m in horas" :key="m" class="hora" :style="{ top: (m - franja.inicio) * k + 'px' }">
-          <b>{{ hora(m).slice(0, 2) }}</b>:00
+        <div
+          v-for="m in horas"
+          :key="m"
+          class="hora"
+          :style="{ top: (m - franja.inicio) * k + 'px' }"
+        >
+          <b>{{ hora(m).slice(0, 2) }}</b
+          >:00
         </div>
       </div>
       <ColumnaDia

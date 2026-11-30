@@ -19,13 +19,19 @@ const visitas = computed(() => suyas.value.filter((c) => c.fecha < hoyTexto).len
 // Si tiene una serie con citas pendientes, mostramos cada cuánto viene
 const serie = computed(() => suyas.value.find((c) => c.serie_id && c.fecha >= hoyTexto))
 const pendientesSerie = computed(() =>
-  serie.value ? suyas.value.filter((c) => c.serie_id === serie.value.serie_id && c.fecha >= hoyTexto).length : 0,
+  serie.value
+    ? suyas.value.filter((c) => c.serie_id === serie.value.serie_id && c.fecha >= hoyTexto).length
+    : 0,
 )
 </script>
 
 <template>
   <div class="ficha">
-    <p class="mut">{{ visitas ? `Ha venido ${visitas} ${visitas > 1 ? 'veces' : 'vez'}.` : 'Todavía no ha venido.' }}</p>
+    <p class="mut">
+      {{
+        visitas ? `Ha venido ${visitas} ${visitas > 1 ? 'veces' : 'vez'}.` : 'Todavía no ha venido.'
+      }}
+    </p>
     <dl class="datos">
       <div>
         <dt>Teléfono</dt>
@@ -37,7 +43,10 @@ const pendientesSerie = computed(() =>
       </div>
       <div v-if="serie">
         <dt>Viene</dt>
-        <dd>{{ cadaTexto(serie.serie_cada, serie.serie_unidad) }}. Tiene {{ pendientesSerie }} citas apuntadas.</dd>
+        <dd>
+          {{ cadaTexto(serie.serie_cada, serie.serie_unidad) }}. Tiene {{ pendientesSerie }} citas
+          apuntadas.
+        </dd>
       </div>
       <div v-if="cliente.servicio">
         <dt>Se hace</dt>
@@ -61,7 +70,13 @@ const pendientesSerie = computed(() =>
       <p class="etiqueta">Sus citas</p>
       <div v-for="c in suyas.slice(0, 15)" :key="c.id" class="cita">
         <b>{{ conMayuscula(diaCortoConAno(c.fecha)) }}, {{ hora(c.inicio) }}</b>
-        <span>{{ c.fecha >= hoyTexto ? (c.auto ? 'Puesta por adelantado' : 'Pendiente') : duracionLarga(c.duracion) }}</span>
+        <span>{{
+          c.fecha >= hoyTexto
+            ? c.auto
+              ? 'Puesta por adelantado'
+              : 'Pendiente'
+            : duracionLarga(c.duracion)
+        }}</span>
       </div>
     </template>
   </div>

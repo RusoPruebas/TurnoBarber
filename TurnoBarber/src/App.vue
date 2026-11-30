@@ -7,6 +7,7 @@ import { useClientesStore } from '@/stores/clientes'
 import { useCitasStore } from '@/stores/citas'
 import { useDarCitaStore } from '@/stores/darCita'
 import { useTiempoRealStore } from '@/stores/tiempoReal'
+import { useAdminStore } from '@/stores/admin'
 import CabeceraApp from '@/components/estructura/CabeceraApp.vue'
 import BarraLateral from '@/components/estructura/BarraLateral.vue'
 import NavegacionMovil from '@/components/estructura/NavegacionMovil.vue'
@@ -21,6 +22,7 @@ const clientes = useClientesStore()
 const citas = useCitasStore()
 const darCita = useDarCitaStore()
 const tiempoReal = useTiempoRealStore()
+const admin = useAdminStore()
 const tituloDarCita = ref('Dar cita')
 const route = useRoute()
 const router = useRouter()
@@ -36,6 +38,7 @@ watch(
     if (usuario) return
     darCita.cerrar()
     tiempoReal.desconectar()
+    admin.limpiar()
     negocio.limpiar()
     clientes.limpiar()
     citas.limpiar()
@@ -69,7 +72,11 @@ async function reintentar() {
       </div>
     </main>
     <NavegacionMovil class="solo-movil" />
-    <PanelDeslizante :abierto="darCita.abierto && datosListos" :titulo="tituloDarCita" @cerrar="darCita.cerrar()">
+    <PanelDeslizante
+      :abierto="darCita.abierto && datosListos"
+      :titulo="tituloDarCita"
+      @cerrar="darCita.cerrar()"
+    >
       <DarCita :key="darCita.vez" @titulo="(t) => (tituloDarCita = t)" />
     </PanelDeslizante>
   </div>

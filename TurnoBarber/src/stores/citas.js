@@ -111,5 +111,19 @@ export const useCitasStore = defineStore('citas', () => {
     error.value = null
   }
 
-  return { porId, lista, cargados, error, asegurarCargadas, cargar, guardar, borrar, siguientesDeSerie, delCliente, aplicar, quitar, limpiar }
+  return {
+    porId,
+    lista,
+    cargados,
+    error,
+    asegurarCargadas,
+    cargar,
+    guardar,
+    borrar,
+    siguientesDeSerie,
+    delCliente,
+    aplicar,
+    quitar,
+    limpiar,
+  }
 })

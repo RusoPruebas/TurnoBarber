@@ -56,8 +56,10 @@ export function validarHorario(horario) {
     const da = aMinutos(d.da)
     const dc = aMinutos(d.dc)
     if (a == null || c == null) errores[k] = `Pon la hora de abrir y de cerrar del ${nombre}.`
-    else if (a >= c) errores[k] = `El ${nombre} la hora de cerrar tiene que ser después de la de abrir.`
-    else if ((da == null) !== (dc == null)) errores[k] = `El ${nombre} pon las dos horas del descanso o ninguna.`
+    else if (a >= c)
+      errores[k] = `El ${nombre} la hora de cerrar tiene que ser después de la de abrir.`
+    else if ((da == null) !== (dc == null))
+      errores[k] = `El ${nombre} pon las dos horas del descanso o ninguna.`
     else if (da != null && !(a < da && da < dc && dc < c))
       errores[k] = `El ${nombre} el descanso tiene que quedar dentro del horario.`
   }

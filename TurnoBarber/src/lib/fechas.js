@@ -5,7 +5,8 @@
 const dosCifras = (n) => String(n).padStart(2, '0')
 
 // Date -> "2026-11-25"
-export const aTexto = (d) => `${d.getFullYear()}-${dosCifras(d.getMonth() + 1)}-${dosCifras(d.getDate())}`
+export const aTexto = (d) =>
+  `${d.getFullYear()}-${dosCifras(d.getMonth() + 1)}-${dosCifras(d.getDate())}`
 
 // "2026-11-25" -> Date
 export function aFecha(texto) {
@@ -39,7 +40,9 @@ export const conMayuscula = (t) => t.charAt(0).toUpperCase() + t.slice(1)
 
 // "miércoles 25 de noviembre"
 export const diaLargo = (texto) =>
-  aFecha(texto).toLocaleDateString('es-ES', { weekday: 'long', day: 'numeric', month: 'long' }).replace(',', '')
+  aFecha(texto)
+    .toLocaleDateString('es-ES', { weekday: 'long', day: 'numeric', month: 'long' })
+    .replace(',', '')
 
 // "mié 25 nov"
 export const diaCorto = (texto) =>
@@ -47,3 +50,27 @@ export const diaCorto = (texto) =>
     .toLocaleDateString('es-ES', { weekday: 'short', day: 'numeric', month: 'short' })
     .replace(',', '')
     .replace(/\./g, '')
+
+// Fecha y hora completas (las que da Supabase, como "2026-11-25T09:14:00Z")
+
+// "25 nov 2026"
+export const fechaCorta = (iso) =>
+  new Date(iso)
+    .toLocaleDateString('es-ES', { day: 'numeric', month: 'short', year: 'numeric' })
+    .replace(/\./g, '')
+
+// "Hoy, 9:14", "Ayer, 20:02", "Hace 3 días" o la fecha. Sin fecha: "Nunca".
+export function cuandoFue(iso, ahora = new Date()) {
+  if (!iso) return 'Nunca'
+  const d = new Date(iso)
+  const horaMin = `${d.getHours()}:${dosCifras(d.getMinutes())}`
+  const dias = Math.round((aFecha(aTexto(ahora)) - aFecha(aTexto(d))) / 86400000)
+  if (dias <= 0) return `Hoy, ${horaMin}`
+  if (dias === 1) return `Ayer, ${horaMin}`
+  if (dias < 7) return `Hace ${dias} días`
+  return fechaCorta(iso)
+}
+
+// ¿Pasó hace menos de N días?
+export const haceMenosDe = (iso, dias, ahora = new Date()) =>
+  !!iso && ahora - new Date(iso) < dias * 86400000

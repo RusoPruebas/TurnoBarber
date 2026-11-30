@@ -2,12 +2,14 @@
 <script setup>
 import { useNegocioStore } from '@/stores/negocio'
 import { useDarCitaStore } from '@/stores/darCita'
+import { useSesionStore } from '@/stores/sesion'
 import LogoNavaja from '@/components/estructura/LogoNavaja.vue'
 import MenuUsuario from '@/components/estructura/MenuUsuario.vue'
 import EstadoSync from '@/components/estructura/EstadoSync.vue'
 
 const negocio = useNegocioStore()
 const darCita = useDarCitaStore()
+const sesion = useSesionStore()
 </script>
 
 <template>
@@ -19,10 +21,15 @@ const darCita = useDarCitaStore()
         <EstadoSync />
       </span>
     </RouterLink>
-    <button class="dar-cita" type="button" @click="darCita.abrir()"><span aria-hidden="true">+</span>Dar cita</button>
+    <button class="dar-cita" type="button" @click="darCita.abrir()">
+      <span aria-hidden="true">+</span>Dar cita
+    </button>
     <nav aria-label="Secciones">
       <RouterLink to="/" class="enlace" exact-active-class="activo">Agenda</RouterLink>
       <RouterLink to="/clientes" class="enlace" active-class="activo">Clientes</RouterLink>
+      <RouterLink v-if="sesion.esAdmin" to="/admin" class="enlace admin" active-class="activo"
+        >Administración</RouterLink
+      >
     </nav>
     <div class="abajo">
       <MenuUsuario lateral />
@@ -108,6 +115,9 @@ nav {
   color: var(--mut);
   font-weight: 600;
   text-decoration: none;
+}
+.enlace.admin {
+  margin-top: 14px;
 }
 .enlace:hover {
   background: var(--tile);

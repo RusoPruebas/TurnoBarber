@@ -73,13 +73,22 @@ function alGuardar(cliente) {
   <div class="clientes">
     <div class="buscador">
       <label class="oculto" for="buscar">Buscar cliente</label>
-      <input id="buscar" v-model="busqueda" type="search" placeholder="Buscar por nombre o teléfono" autocomplete="off" />
+      <input
+        id="buscar"
+        v-model="busqueda"
+        type="search"
+        placeholder="Buscar por nombre o teléfono"
+        autocomplete="off"
+      />
       <button class="btn" type="button" @click="abrirNuevo">Añadir</button>
     </div>
 
     <div v-if="!clientes.lista.length" class="vacio">
       <b>Todavía no hay clientes</b>
-      <p>Añade a cada cliente con su teléfono y el tiempo que tardas con él. Cuando te escriba, lo encuentras al momento.</p>
+      <p>
+        Añade a cada cliente con su teléfono y el tiempo que tardas con él. Cuando te escriba, lo
+        encuentras al momento.
+      </p>
       <button class="btn" type="button" @click="abrirNuevo">Añadir el primero</button>
     </div>
 
@@ -90,15 +99,24 @@ function alGuardar(cliente) {
 
     <div v-else class="lista">
       <p class="cuenta">
-        {{ resultados.length }} cliente{{ resultados.length === 1 ? '' : 's' }}. A la derecha, lo que tardas con cada uno.
+        {{ resultados.length }} cliente{{ resultados.length === 1 ? '' : 's' }}. A la derecha, lo
+        que tardas con cada uno.
       </p>
       <div v-for="(lista, letra) in grupos" :key="letra" class="grupo">
         <b class="letra">{{ letra }}</b>
         <div>
-          <button v-for="c in lista" :key="c.id" class="fila" type="button" @click="abrirFicha(c.id)">
+          <button
+            v-for="c in lista"
+            :key="c.id"
+            class="fila"
+            type="button"
+            @click="abrirFicha(c.id)"
+          >
             <span class="texto">
               <b>{{ c.nombre }}</b>
-              <small>{{ c.telefono || 'Sin teléfono' }}{{ c.servicio ? ', ' + c.servicio : '' }}</small>
+              <small
+                >{{ c.telefono || 'Sin teléfono' }}{{ c.servicio ? ', ' + c.servicio : '' }}</small
+              >
             </span>
             <em>{{ duracionCorta(c.duracion) }}</em>
           </button>

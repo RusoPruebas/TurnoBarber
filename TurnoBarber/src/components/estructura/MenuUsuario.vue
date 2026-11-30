@@ -72,6 +72,9 @@ onBeforeUnmount(() => {
         </div>
       </div>
       <button role="menuitem" type="button" @click="ir('ajustes')">Ajustes</button>
+      <button v-if="sesion.esAdmin" role="menuitem" type="button" @click="ir('admin')">
+        Administración
+      </button>
       <button role="menuitem" type="button" class="salir" @click="salir">Cerrar sesión</button>
     </div>
   </div>

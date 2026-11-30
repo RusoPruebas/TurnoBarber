@@ -79,7 +79,14 @@ onBeforeUnmount(() => {
   border-radius: 8px 8px 0 0;
   padding: 0 18px calc(24px + env(safe-area-inset-bottom, 0px));
   border-top: 5px solid transparent;
-  border-image: repeating-linear-gradient(-45deg, var(--red) 0 5px, var(--white) 5px 9px, var(--ink) 9px 14px, var(--white) 14px 18px) 5;
+  border-image: repeating-linear-gradient(
+      -45deg,
+      var(--red) 0 5px,
+      var(--white) 5px 9px,
+      var(--ink) 9px 14px,
+      var(--white) 14px 18px
+    )
+    5;
   outline: none;
 }
 .arriba {

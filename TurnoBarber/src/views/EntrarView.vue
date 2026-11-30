@@ -32,7 +32,6 @@ async function enviar() {
     enviando.value = false
   }
 }
-
 </script>
 
 <template>

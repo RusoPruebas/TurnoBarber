@@ -17,7 +17,8 @@ export function soloDigitos(texto) {
 export function sinPrefijo(texto) {
   const d = soloDigitos(texto)
   if (d.startsWith('0034')) return d.slice(4)
-  if (d.startsWith('34') && (String(texto).trim().startsWith('+') || d.length > 9)) return d.slice(2)
+  if (d.startsWith('34') && (String(texto).trim().startsWith('+') || d.length > 9))
+    return d.slice(2)
   return d
 }
 

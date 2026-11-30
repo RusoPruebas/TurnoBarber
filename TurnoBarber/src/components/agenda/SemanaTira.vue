@@ -16,7 +16,10 @@ const dias = computed(() => {
     const n = citas.lista.filter((c) => c.fecha === f).length
     return {
       fecha: f,
-      corto: aFecha(f).toLocaleDateString('es-ES', { weekday: 'short' }).replace('.', '').slice(0, 3),
+      corto: aFecha(f)
+        .toLocaleDateString('es-ES', { weekday: 'short' })
+        .replace('.', '')
+        .slice(0, 3),
       numero: aFecha(f).getDate(),
       n,
       esHoy: f === hoyTexto,
@@ -27,7 +30,14 @@ const dias = computed(() => {
 
 <template>
   <div class="semana">
-    <button class="flecha" type="button" aria-label="Semana anterior" @click="emit('elegir', sumarDias(fecha, -7))">‹</button>
+    <button
+      class="flecha"
+      type="button"
+      aria-label="Semana anterior"
+      @click="emit('elegir', sumarDias(fecha, -7))"
+    >
+      ‹
+    </button>
     <div class="dias">
       <button
         v-for="d in dias"
@@ -44,7 +54,14 @@ const dias = computed(() => {
         <i :style="{ width: Math.min(d.n, 6) * 4 + 'px' }"></i>
       </button>
     </div>
-    <button class="flecha" type="button" aria-label="Semana siguiente" @click="emit('elegir', sumarDias(fecha, 7))">›</button>
+    <button
+      class="flecha"
+      type="button"
+      aria-label="Semana siguiente"
+      @click="emit('elegir', sumarDias(fecha, 7))"
+    >
+      ›
+    </button>
   </div>
 </template>
 

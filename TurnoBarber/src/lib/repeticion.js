@@ -50,10 +50,12 @@ export function fechasSiguientes(primera, regla) {
 // Comprueba que la regla tiene sentido. Devuelve el mensaje de error o '' si está bien
 export function errorRegla(regla, primera) {
   const cada = Number(regla.cada)
-  if (!Number.isInteger(cada) || cada < 1 || cada > 52) return 'Pon cada cuánto se repite, de 1 a 52.'
+  if (!Number.isInteger(cada) || cada < 1 || cada > 52)
+    return 'Pon cada cuánto se repite, de 1 a 52.'
   if (regla.modo === 'n') {
     const t = Number(regla.total)
-    if (!Number.isInteger(t) || t < 2 || t > 52) return 'El número de citas tiene que ser de 2 a 52.'
+    if (!Number.isInteger(t) || t < 2 || t > 52)
+      return 'El número de citas tiene que ser de 2 a 52.'
   } else if (!regla.hasta || regla.hasta <= primera) {
     return 'Elige la fecha hasta la que se repite.'
   }
@@ -65,7 +67,9 @@ export function alternativas(ajustes, citas, fecha, minutos, duracion) {
   const hoyTexto = hoy()
   const opciones = []
   const cercanas = (dia) =>
-    horasLibres(ajustes, citas, dia, duracion).sort((a, b) => Math.abs(a - minutos) - Math.abs(b - minutos))
+    horasLibres(ajustes, citas, dia, duracion).sort(
+      (a, b) => Math.abs(a - minutos) - Math.abs(b - minutos),
+    )
   for (const m of cercanas(fecha).slice(0, 3)) opciones.push({ fecha, inicio: m })
   for (let i = 1; i <= 7 && opciones.length < 6; i++) {
     for (const s of [i, -i]) {

@@ -26,17 +26,39 @@ export const useTiempoRealStore = defineStore('tiempoReal', () => {
     canal = supabase
       .channel(`negocio-${id}`)
       // Citas y clientes de este negocio: altas y cambios
-      .on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'citas', filter: filtro }, (p) => citas.aplicar(p.new))
-      .on('postgres_changes', { event: 'UPDATE', schema: 'public', table: 'citas', filter: filtro }, (p) => citas.aplicar(p.new))
-      .on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'clientes', filter: filtro }, (p) => clientes.aplicar(p.new))
-      .on('postgres_changes', { event: 'UPDATE', schema: 'public', table: 'clientes', filter: filtro }, (p) => clientes.aplicar(p.new))
+      .on(
+        'postgres_changes',
+        { event: 'INSERT', schema: 'public', table: 'citas', filter: filtro },
+        (p) => citas.aplicar(p.new),
+      )
+      .on(
+        'postgres_changes',
+        { event: 'UPDATE', schema: 'public', table: 'citas', filter: filtro },
+        (p) => citas.aplicar(p.new),
+      )
+      .on(
+        'postgres_changes',
+        { event: 'INSERT', schema: 'public', table: 'clientes', filter: filtro },
+        (p) => clientes.aplicar(p.new),
+      )
+      .on(
+        'postgres_changes',
+        { event: 'UPDATE', schema: 'public', table: 'clientes', filter: filtro },
+        (p) => clientes.aplicar(p.new),
+      )
       // Los borrados no se pueden filtrar por negocio (Supabase solo manda el id),
       // así que escuchamos todos y solo quitamos los que tenemos
-      .on('postgres_changes', { event: 'DELETE', schema: 'public', table: 'citas' }, (p) => citas.quitar(p.old?.id))
-      .on('postgres_changes', { event: 'DELETE', schema: 'public', table: 'clientes' }, (p) => clientes.quitar(p.old?.id))
+      .on('postgres_changes', { event: 'DELETE', schema: 'public', table: 'citas' }, (p) =>
+        citas.quitar(p.old?.id),
+      )
+      .on('postgres_changes', { event: 'DELETE', schema: 'public', table: 'clientes' }, (p) =>
+        clientes.quitar(p.old?.id),
+      )
       // Ajustes del negocio (horario, nombre...)
-      .on('postgres_changes', { event: 'UPDATE', schema: 'public', table: 'negocios', filter: `id=eq.${id}` }, (p) =>
-        negocio.aplicar(p.new),
+      .on(
+        'postgres_changes',
+        { event: 'UPDATE', schema: 'public', table: 'negocios', filter: `id=eq.${id}` },
+        (p) => negocio.aplicar(p.new),
       )
       .subscribe((situacion) => {
         if (situacion === 'SUBSCRIBED') {
@@ -53,7 +75,11 @@ export const useTiempoRealStore = defineStore('tiempoReal', () => {
   }
 
   async function recargarTodo() {
-    await Promise.allSettled([useNegocioStore().recargar(), useClientesStore().cargar(), useCitasStore().cargar()])
+    await Promise.allSettled([
+      useNegocioStore().recargar(),
+      useClientesStore().cargar(),
+      useCitasStore().cargar(),
+    ])
   }
 
   function desconectar() {

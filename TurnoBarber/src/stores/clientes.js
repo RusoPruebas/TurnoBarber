@@ -97,5 +97,19 @@ export const useClientesStore = defineStore('clientes', () => {
     error.value = null
   }
 
-  return { porId, lista, cargados, error, asegurarCargados, cargar, guardar, borrar, buscar, conMismoTelefono, aplicar, quitar, limpiar }
+  return {
+    porId,
+    lista,
+    cargados,
+    error,
+    asegurarCargados,
+    cargar,
+    guardar,
+    borrar,
+    buscar,
+    conMismoTelefono,
+    aplicar,
+    quitar,
+    limpiar,
+  }
 })

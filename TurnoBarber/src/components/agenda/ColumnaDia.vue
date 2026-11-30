@@ -75,7 +75,12 @@ function alPulsar(evento) {
 </script>
 
 <template>
-  <div class="columna" :class="{ seleccionada, compacta }" :style="{ height: alto + 'px' }" @click="alPulsar">
+  <div
+    class="columna"
+    :class="{ seleccionada, compacta }"
+    :style="{ height: alto + 'px' }"
+    @click="alPulsar"
+  >
     <div v-for="m in lineas" :key="m" class="linea" :style="{ top: y(m) + 'px' }"></div>
     <div
       v-for="[a, c] in cerrados"
@@ -102,17 +107,30 @@ function alPulsar(evento) {
       :key="b.id"
       type="button"
       class="cita"
-      :class="{ mini: b.mini, pasada: b.pasada, encurso: b.enCurso, auto: b.auto && !b.pasada, fuera: b.fuera }"
+      :class="{
+        mini: b.mini,
+        pasada: b.pasada,
+        encurso: b.enCurso,
+        auto: b.auto && !b.pasada,
+        fuera: b.fuera,
+      }"
       :style="{ top: y(b.inicio) + 1 + 'px', height: Math.max(b.duracion * k - 2, 20) + 'px' }"
       @click.stop="emit('cita', b.id)"
     >
       <b><span v-if="b.serie_id" class="repite" aria-label="Se repite">↻</span>{{ b.nombre }}</b>
       <small>{{
-        b.fuera ? 'Fuera de horario, muévela' : `${hora(b.inicio)} a ${hora(b.inicio + b.duracion)}${b.servicio ? ', ' + b.servicio : ''}`
+        b.fuera
+          ? 'Fuera de horario, muévela'
+          : `${hora(b.inicio)} a ${hora(b.inicio + b.duracion)}${b.servicio ? ', ' + b.servicio : ''}`
       }}</small>
       <em>{{ duracionCorta(b.duracion) }}</em>
     </button>
-    <div v-if="lineaAhora != null" class="ahora" :style="{ top: lineaAhora + 'px' }" aria-label="Ahora"></div>
+    <div
+      v-if="lineaAhora != null"
+      class="ahora"
+      :style="{ top: lineaAhora + 'px' }"
+      aria-label="Ahora"
+    ></div>
   </div>
 </template>
 
@@ -250,7 +268,11 @@ function alPulsar(evento) {
   background: var(--paper);
   color: var(--ink);
   box-shadow: inset 0 0 0 1.5px var(--ink);
-  background-image: repeating-linear-gradient(-45deg, transparent 0 6px, rgba(22, 35, 58, 0.05) 6px 8px);
+  background-image: repeating-linear-gradient(
+    -45deg,
+    transparent 0 6px,
+    rgba(22, 35, 58, 0.05) 6px 8px
+  );
 }
 .cita.auto small {
   color: var(--ink2);
@@ -277,7 +299,13 @@ function alPulsar(evento) {
   pointer-events: none;
   border-radius: 1px;
   box-shadow: 0 0 0 1px var(--paper);
-  background: repeating-linear-gradient(-45deg, var(--red) 0 5px, var(--white) 5px 9px, var(--ink) 9px 14px, var(--white) 14px 18px);
+  background: repeating-linear-gradient(
+    -45deg,
+    var(--red) 0 5px,
+    var(--white) 5px 9px,
+    var(--ink) 9px 14px,
+    var(--white) 14px 18px
+  );
 }
 .compacta .ahora {
   left: 0;

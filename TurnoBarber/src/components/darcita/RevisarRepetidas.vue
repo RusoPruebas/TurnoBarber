@@ -22,16 +22,19 @@ const motivo = (p) =>
   tramosDelDia(negocio.ajustes, p.fecha).length
     ? `El ${diaCortoConAno(p.fecha)} a las ${hora(p.inicio)} está ocupado`
     : `El ${diaCortoConAno(p.fecha)} está cerrado`
-const textoAlternativa = (p, a) => (a.fecha === p.fecha ? hora(a.inicio) : `${conMayuscula(diaCortoConAno(a.fecha))}, ${hora(a.inicio)}`)
+const textoAlternativa = (p, a) =>
+  a.fecha === p.fecha
+    ? hora(a.inicio)
+    : `${conMayuscula(diaCortoConAno(a.fecha))}, ${hora(a.inicio)}`
 </script>
 
 <template>
   <div>
     <p class="mut">
-      {{ caben ? `${caben} cita${caben > 1 ? 's caben' : ' cabe'} a la misma hora. ` : '' }}{{
-        choques.length === 1 ? 'Una choca' : `${choques.length} chocan`
-      }}
-      con otra cita o con el horario. Te propongo la hora libre más próxima; cámbiala si prefieres otra.
+      {{ caben ? `${caben} cita${caben > 1 ? 's caben' : ' cabe'} a la misma hora. ` : ''
+      }}{{ choques.length === 1 ? 'Una choca' : `${choques.length} chocan` }}
+      con otra cita o con el horario. Te propongo la hora libre más próxima; cámbiala si prefieres
+      otra.
     </p>
     <div v-for="p in choques" :key="p.i" class="choque">
       <b>{{ motivo(p) }}</b>
@@ -61,7 +64,11 @@ const textoAlternativa = (p, a) => (a.fecha === p.fecha ? hora(a.inicio) : `${co
     </div>
     <div class="botones">
       <button class="btn acc" type="button" :disabled="guardando" @click="emit('guardar')">
-        {{ guardando ? 'Guardando…' : `Guardar ${finales} cita${finales !== 1 ? 's' : ''} repetida${finales !== 1 ? 's' : ''}` }}
+        {{
+          guardando
+            ? 'Guardando…'
+            : `Guardar ${finales} cita${finales !== 1 ? 's' : ''} repetida${finales !== 1 ? 's' : ''}`
+        }}
       </button>
       <button class="btn hueco" type="button" :disabled="guardando" @click="emit('descartar')">
         {{ moviendo ? 'Dejar las siguientes como estaban' : 'Guardar solo la primera' }}

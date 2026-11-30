@@ -6,7 +6,13 @@ import { useCitasStore } from '@/stores/citas'
 import { horasLibres, tramosDelDia } from '@/lib/huecos'
 import { aFecha, conMayuscula, diaCorto, hoy, hora, sumarDias } from '@/lib/fechas'
 import { duracionLarga } from '@/lib/texto'
-import { MAXIMO_DIAS, cadaTexto, diaCortoConAno, errorRegla, fechasSiguientes } from '@/lib/repeticion'
+import {
+  MAXIMO_DIAS,
+  cadaTexto,
+  diaCortoConAno,
+  errorRegla,
+  fechasSiguientes,
+} from '@/lib/repeticion'
 import SegmentosDuracion from '@/components/comunes/SegmentosDuracion.vue'
 
 const props = defineProps({
@@ -37,7 +43,9 @@ const nota = ref('')
 
 // Repetición: si el cliente ya tenía una serie, proponemos la misma frecuencia
 const serieAnterior = props.cliente
-  ? citas.lista.filter((c) => c.cliente_id === props.cliente.id && c.serie_id).sort((a, b) => b.fecha.localeCompare(a.fecha))[0]
+  ? citas.lista
+      .filter((c) => c.cliente_id === props.cliente.id && c.serie_id)
+      .sort((a, b) => b.fecha.localeCompare(a.fecha))[0]
   : null
 const rep = reactive({
   on: false,
@@ -55,7 +63,9 @@ const ocupadas = computed(() => {
   return citas.lista.filter((c) => !ids.has(c.id))
 })
 
-const libres = computed(() => horasLibres(negocio.ajustes, ocupadas.value, fecha.value, duracion.value, excepto.value))
+const libres = computed(() =>
+  horasLibres(negocio.ajustes, ocupadas.value, fecha.value, duracion.value, excepto.value),
+)
 
 const dias = computed(() =>
   Array.from({ length: 21 }, (_, i) => {
@@ -63,7 +73,13 @@ const dias = computed(() =>
     const abierto = tramosDelDia(negocio.ajustes, f).length > 0
     const n = horasLibres(negocio.ajustes, ocupadas.value, f, duracion.value, excepto.value).length
     const etiqueta =
-      i === 0 ? 'Hoy' : i === 1 ? 'Mañana' : conMayuscula(aFecha(f).toLocaleDateString('es-ES', { weekday: 'short' }).replace('.', ''))
+      i === 0
+        ? 'Hoy'
+        : i === 1
+          ? 'Mañana'
+          : conMayuscula(
+              aFecha(f).toLocaleDateString('es-ES', { weekday: 'short' }).replace('.', ''),
+            )
     return { fecha: f, etiqueta, numero: aFecha(f).getDate(), abierto, n }
   }),
 )
@@ -98,13 +114,16 @@ const regla = computed(() => ({
   hasta: rep.hasta,
 }))
 const errorRep = computed(() => (rep.on ? errorRegla(regla.value, fecha.value) : ''))
-const siguientesFechas = computed(() => (rep.on && !errorRep.value ? fechasSiguientes(fecha.value, regla.value) : []))
+const siguientesFechas = computed(() =>
+  rep.on && !errorRep.value ? fechasSiguientes(fecha.value, regla.value) : [],
+)
 const limite = computed(() => sumarDias(fecha.value, MAXIMO_DIAS))
 const recortada = computed(
   () =>
     rep.on &&
     !errorRep.value &&
-    ((rep.modo === 'fecha' && rep.hasta > limite.value) || (rep.modo === 'n' && siguientesFechas.value.length < regla.value.total - 1)),
+    ((rep.modo === 'fecha' && rep.hasta > limite.value) ||
+      (rep.modo === 'n' && siguientesFechas.value.length < regla.value.total - 1)),
 )
 
 const textoBoton = computed(() => {
@@ -132,9 +151,13 @@ function guardar() {
     <div class="cliente">
       <div>
         <b>{{ nombre }}</b>
-        <small>{{ telefono || 'Sin teléfono' }}{{ cliente?.notas ? '. ' + cliente.notas : '' }}</small>
+        <small
+          >{{ telefono || 'Sin teléfono' }}{{ cliente?.notas ? '. ' + cliente.notas : '' }}</small
+        >
       </div>
-      <button v-if="!mover" class="lnk" type="button" @click="emit('cambiar-cliente')">Cambiar</button>
+      <button v-if="!mover" class="lnk" type="button" @click="emit('cambiar-cliente')">
+        Cambiar
+      </button>
     </div>
 
     <p class="etiqueta">Cuánto vas a tardar</p>
@@ -172,7 +195,11 @@ function guardar() {
         {{ hora(m) }}
       </button>
       <p v-if="!libres.length" class="sin-horas">
-        {{ tramosDelDia(negocio.ajustes, fecha).length ? 'Ese día ya no queda hueco.' : 'Ese día está cerrado. Puedes abrirlo en Ajustes.' }}
+        {{
+          tramosDelDia(negocio.ajustes, fecha).length
+            ? 'Ese día ya no queda hueco.'
+            : 'Ese día está cerrado. Puedes abrirlo en Ajustes.'
+        }}
       </p>
     </div>
 
@@ -180,8 +207,12 @@ function guardar() {
     <template v-if="mover && siguientes.length">
       <p class="etiqueta">Qué citas mueves</p>
       <div class="segmentos">
-        <button type="button" :class="{ on: !moverTodas }" @click="moverTodas = false">Solo esta</button>
-        <button type="button" :class="{ on: moverTodas }" @click="moverTodas = true">Esta y las siguientes</button>
+        <button type="button" :class="{ on: !moverTodas }" @click="moverTodas = false">
+          Solo esta
+        </button>
+        <button type="button" :class="{ on: moverTodas }" @click="moverTodas = true">
+          Esta y las siguientes
+        </button>
       </div>
       <p class="mut">
         {{
@@ -197,12 +228,21 @@ function guardar() {
       <p class="etiqueta">¿Se repite?</p>
       <div class="segmentos">
         <button type="button" :class="{ on: !rep.on }" @click="rep.on = false">No</button>
-        <button type="button" :class="{ on: rep.on }" @click="rep.on = true">Sí, viene cada cierto tiempo</button>
+        <button type="button" :class="{ on: rep.on }" @click="rep.on = true">
+          Sí, viene cada cierto tiempo
+        </button>
       </div>
       <div v-if="rep.on" class="repetir">
         <div class="linea">
           <label for="rep-cada">Cada</label>
-          <input id="rep-cada" v-model="rep.cada" type="number" min="1" max="52" inputmode="numeric" />
+          <input
+            id="rep-cada"
+            v-model="rep.cada"
+            type="number"
+            min="1"
+            max="52"
+            inputmode="numeric"
+          />
           <div class="segmentos crece">
             <button type="button" :class="{ on: rep.unidad === 'sem' }" @click="rep.unidad = 'sem'">
               {{ Number(rep.cada) === 1 ? 'semana' : 'semanas' }}
@@ -214,11 +254,22 @@ function guardar() {
         </div>
         <p class="etiqueta">Hasta cuándo</p>
         <div class="segmentos">
-          <button type="button" :class="{ on: rep.modo === 'n' }" @click="rep.modo = 'n'">Número de citas</button>
-          <button type="button" :class="{ on: rep.modo === 'fecha' }" @click="rep.modo = 'fecha'">Hasta una fecha</button>
+          <button type="button" :class="{ on: rep.modo === 'n' }" @click="rep.modo = 'n'">
+            Número de citas
+          </button>
+          <button type="button" :class="{ on: rep.modo === 'fecha' }" @click="rep.modo = 'fecha'">
+            Hasta una fecha
+          </button>
         </div>
         <div v-if="rep.modo === 'n'" class="linea">
-          <input id="rep-total" v-model="rep.total" type="number" min="2" max="52" inputmode="numeric" />
+          <input
+            id="rep-total"
+            v-model="rep.total"
+            type="number"
+            min="2"
+            max="52"
+            inputmode="numeric"
+          />
           <label for="rep-total">citas en total, contando esta</label>
         </div>
         <div v-else class="linea">
@@ -230,10 +281,15 @@ function guardar() {
           <template v-else-if="siguientesFechas.length">
             <b>
               {{ siguientesFechas.length }} cita{{ siguientesFechas.length > 1 ? 's' : '' }} más,
-              {{ cadaTexto(regla.cada, regla.unidad) }}{{ inicio != null ? ' a las ' + hora(inicio) : '' }}:
+              {{ cadaTexto(regla.cada, regla.unidad)
+              }}{{ inicio != null ? ' a las ' + hora(inicio) : '' }}:
             </b>
-            {{ siguientesFechas.slice(0, 6).map(diaCortoConAno).join(', ') }}{{ siguientesFechas.length > 6 ? ` y ${siguientesFechas.length - 6} más` : '' }}.
-            <template v-if="recortada"><br />Como máximo se reservan 2 años, hasta el {{ diaCortoConAno(limite) }}.</template>
+            {{ siguientesFechas.slice(0, 6).map(diaCortoConAno).join(', ')
+            }}{{ siguientesFechas.length > 6 ? ` y ${siguientesFechas.length - 6} más` : '' }}.
+            <template v-if="recortada"
+              ><br />Como máximo se reservan 2 años, hasta el
+              {{ diaCortoConAno(limite) }}.</template
+            >
           </template>
           <template v-else>Con esa fecha no cabe ninguna cita más.</template>
         </div>
@@ -245,7 +301,9 @@ function guardar() {
       <input v-model="servicio" type="text" placeholder="Opcional" />
     </label>
 
-    <button class="btn acc guardar" type="button" :disabled="!puedeGuardar" @click="guardar">{{ textoBoton }}</button>
+    <button class="btn acc guardar" type="button" :disabled="!puedeGuardar" @click="guardar">
+      {{ textoBoton }}
+    </button>
   </div>
 </template>
 

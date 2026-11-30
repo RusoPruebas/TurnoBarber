@@ -1,6 +1,6 @@
 // Cálculos de la agenda: tramos abiertos, huecos libres y horas disponibles.
 import { aMinutos } from '@/lib/ajustes'
-import { diaSemana, hoy, minutosAhora } from '@/lib/fechas'
+import { conMayuscula, diaCorto, diaSemana, hora, hoy, minutosAhora, sumarDias } from '@/lib/fechas'
 
 // Tramos en los que la barbería está abierta ese día: [[570, 840], [990, 1230]]
 export function tramosDelDia(ajustes, fecha) {
@@ -22,10 +22,13 @@ export function tramosDelDia(ajustes, fecha) {
 
 // Citas de un día, ordenadas por hora. "excepto" sirve para ignorar una cita (al moverla)
 export function citasDelDia(citas, fecha, excepto) {
-  return citas.filter((c) => c.fecha === fecha && c.id !== excepto).sort((a, b) => a.inicio - b.inicio)
+  return citas
+    .filter((c) => c.fecha === fecha && c.id !== excepto)
+    .sort((a, b) => a.inicio - b.inicio)
 }
 
-const seSolapan = (inicio, duracion, cita) => inicio < cita.inicio + cita.duracion && cita.inicio < inicio + duracion
+const seSolapan = (inicio, duracion, cita) =>
+  inicio < cita.inicio + cita.duracion && cita.inicio < inicio + duracion
 
 // Horas en las que cabe una cita de "duracion" minutos (para dar cita)
 export function horasLibres(ajustes, citas, fecha, duracion, excepto) {
@@ -67,5 +70,53 @@ export function huecosDelDia(ajustes, citas, fecha) {
 
 // ¿La cita cae fuera del horario? (por ejemplo, si se cambió el horario después)
 export function fueraDeHorario(ajustes, cita) {
-  return !tramosDelDia(ajustes, cita.fecha).some(([a, c]) => cita.inicio >= a && cita.inicio + cita.duracion <= c)
+  return !tramosDelDia(ajustes, cita.fecha).some(
+    ([a, c]) => cita.inicio >= a && cita.inicio + cita.duracion <= c,
+  )
+}
+
+// Huecos para contestar a "¿tienes hueco?": los próximos días con alguna hora libre.
+// Devuelve [{ fecha, libres, separadas, propuestas }]:
+//  - libres: todas las horas en las que cabe el servicio
+//  - separadas: las libres, pero al menos a una hora (o una duración) unas de otras
+//  - propuestas: unas pocas, separadas entre sí, para el mensaje (no 10:00, 10:15, 10:30...)
+export function huecosParaContestar(ajustes, citas, desde, duracion, opciones = {}) {
+  const { dias = 5, buscarDias = 21, porDia = 4 } = opciones
+  const separacion = Math.max(duracion, 60)
+  const resultado = []
+  for (let i = 0; i < buscarDias && resultado.length < dias; i++) {
+    const fecha = sumarDias(desde, i)
+    const libres = horasLibres(ajustes, citas, fecha, duracion)
+    if (!libres.length) continue
+    // Primero, horas separadas entre sí; luego, si sobran, unas repartidas por el día (mañana y tarde)
+    const separadas = []
+    for (const m of libres) {
+      if (!separadas.length || m - separadas.at(-1) >= separacion) separadas.push(m)
+    }
+    const propuestas =
+      separadas.length <= porDia
+        ? separadas
+        : Array.from(
+            { length: porDia },
+            (_, k) => separadas[Math.round((k * (separadas.length - 1)) / (porDia - 1))],
+          )
+    resultado.push({ fecha, libres, separadas, propuestas })
+  }
+  return resultado
+}
+
+// "Hoy", "Mañana" o "Lunes 30 nov"
+export function nombreDelDia(fecha, hoyTexto = hoy()) {
+  if (fecha === hoyTexto) return 'Hoy'
+  if (fecha === sumarDias(hoyTexto, 1)) return 'Mañana'
+  return conMayuscula(diaCorto(fecha))
+}
+
+// Texto para pegar en el chat del cliente
+export function textoHuecos(dias, hoyTexto = hoy()) {
+  if (!dias.length) return ''
+  const lineas = dias.map(
+    (d) => `${nombreDelDia(d.fecha, hoyTexto)}: ${d.propuestas.map(hora).join(', ')}`,
+  )
+  return ['Tengo hueco:', ...lineas, '¿Cuál te viene mejor?'].join('\n')
 }

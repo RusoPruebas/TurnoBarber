@@ -10,9 +10,13 @@ const props = defineProps({
 })
 
 const negocio = useNegocioStore()
-const enlace = computed(() => enlaceWhatsApp(props.telefono, props.texto, negocio.ajustes.whatsappOrdenador))
+const enlace = computed(() =>
+  enlaceWhatsApp(props.telefono, props.texto, negocio.ajustes.whatsappOrdenador),
+)
 </script>
 
 <template>
-  <a class="btn wa" :href="enlace.href" :target="enlace.target" rel="noopener"><slot>Abrir WhatsApp</slot></a>
+  <a class="btn wa" :href="enlace.href" :target="enlace.target" rel="noopener"
+    ><slot>Abrir WhatsApp</slot></a
+  >
 </template>

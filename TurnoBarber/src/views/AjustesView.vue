@@ -3,6 +3,7 @@ import { computed, reactive, ref } from 'vue'
 import { useNegocioStore } from '@/stores/negocio'
 import { useAvisosStore } from '@/stores/avisos'
 import { DIAS, validarHorario } from '@/lib/ajustes'
+import InstalarApp from '@/components/comunes/InstalarApp.vue'
 
 const negocio = useNegocioStore()
 const avisos = useAvisosStore()
@@ -75,7 +76,12 @@ async function guardar() {
       <h2>Horario</h2>
       <p class="mut">Si no cierras a mediodía, deja el descanso vacío.</p>
       <div class="horario">
-        <div v-for="dia in DIAS" :key="dia.k" class="dia" :class="{ cerrado: !form.horario[dia.k].on }">
+        <div
+          v-for="dia in DIAS"
+          :key="dia.k"
+          class="dia"
+          :class="{ cerrado: !form.horario[dia.k].on }"
+        >
           <div class="dia-cab">
             <span class="dia-nombre">
               {{ dia.nombre }}<small v-if="!form.horario[dia.k].on"> cerrado</small>
@@ -98,7 +104,9 @@ async function guardar() {
 
     <section>
       <h2>WhatsApp en el ordenador</h2>
-      <p class="mut">En el móvil siempre se abre la app de WhatsApp. En el ordenador, elige qué abrir:</p>
+      <p class="mut">
+        En el móvil siempre se abre la app de WhatsApp. En el ordenador, elige qué abrir:
+      </p>
       <div class="opciones-wa" role="radiogroup" aria-label="WhatsApp en el ordenador">
         <label class="opcion-wa" :class="{ on: form.whatsappOrdenador === 'web' }">
           <input v-model="form.whatsappOrdenador" type="radio" value="web" />
@@ -118,6 +126,11 @@ async function guardar() {
     </section>
 
     <section>
+      <h2>Instalar la app</h2>
+      <InstalarApp class="instalar-ajustes" />
+    </section>
+
+    <section>
       <h2>Mensaje de confirmación</h2>
       <p class="mut">{nombre}, {dia} y {hora} se cambian solos por los datos de la cita.</p>
       <label class="campo">
@@ -133,6 +146,9 @@ async function guardar() {
 </template>
 
 <style scoped>
+.instalar-ajustes {
+  margin-top: 10px;
+}
 .ajustes {
   max-width: 720px;
   margin: 0 auto;
