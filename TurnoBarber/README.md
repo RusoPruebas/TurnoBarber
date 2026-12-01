@@ -54,6 +54,8 @@ Solo va la clave **publishable**. La clave secreta (`sb_secret_...`) y la contra
 | `npm run preview` | Sirve `dist/` para probarla |
 | `npm run lint` | Revisa el código y corrige lo que pueda |
 | `npm run format` | Da formato a `src/` con Prettier |
+| `npm test` | Pasa todos los tests una vez |
+| `npm run test:vigilar` | Deja los tests abiertos y los repite cada vez que guardas |
 
 ## Estructura
 
@@ -87,6 +89,14 @@ Las reglas:
 - Los componentes no hablan con Supabase, lo hacen los stores.
 - Lo que se puede calcular sin pantalla va en `lib/`.
 - Los colores y anchos de letra se usan siempre con sus variables de `base.css` (`var(--ink)`, `var(--st-titulo)`…), nunca escritos a mano. La única excepción es el logo, que es un dibujo fijo.
+
+## Tests
+
+Están en la carpeta `tests/`, aparte del código, y prueban la lógica de `src/lib/` (fechas, huecos, repeticiones, mensajes, WhatsApp, ajustes...). Se lanzan a mano con `npm test`.
+
+- Están escritos a partir de cómo tiene que funcionar la agenda, no copiando lo que devuelve el código. Si uno falla, primero se mira si el fallo está en el código o en el test; nunca se cambia un test solo para que salga en verde.
+- Se pasan con la hora de España (`vitest.config.js`), para que den lo mismo en cualquier ordenador y para probar los cambios de hora.
+- Los que dependen de "ahora" (huecos de hoy, días pasados) fijan la fecha y la hora con `vi.setSystemTime`.
 
 ## Base de datos (Supabase)
 
@@ -157,5 +167,4 @@ Cada push a `main` se publica solo en Cloudflare Workers. En el panel de Cloudfl
 
 Orden del código:
 
-- Tests con Vitest para `lib/` (huecos, repeticiones, fechas).
 - Cuenta de administrador sin agenda ni clientes (al final).

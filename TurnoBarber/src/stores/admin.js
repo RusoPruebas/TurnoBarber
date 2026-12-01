@@ -3,19 +3,21 @@
 import { defineStore } from 'pinia'
 import { ref } from 'vue'
 import { supabase } from '@/lib/supabase'
+import { AvisoUsuario } from '@/lib/errores'
 
-// Llama a la función del servidor y devuelve su respuesta, o lanza el error con su mensaje
+// Llama a la función del servidor y devuelve su respuesta, o lanza el error con su mensaje.
+// Si el servidor ha contestado con un mensaje suyo, es nuestro (AvisoUsuario); si no, es un error normal.
 async function llamar(accion, datos = {}) {
   const { data, error } = await supabase.functions.invoke('admin', { body: { accion, ...datos } })
   if (error) {
-    let mensaje = error.message
+    let delServidor = null
     try {
       const cuerpo = await error.context.json()
-      if (cuerpo?.error) mensaje = cuerpo.error
+      if (cuerpo?.error) delServidor = cuerpo.error
     } catch {
-      // la respuesta no traía JSON: nos quedamos con el mensaje genérico
+      // la respuesta no traía JSON (sin conexión, función caída...): error normal
     }
-    throw new Error(mensaje)
+    throw delServidor ? new AvisoUsuario(delServidor) : error
   }
   return data
 }

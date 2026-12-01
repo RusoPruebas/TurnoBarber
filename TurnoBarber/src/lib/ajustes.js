@@ -34,7 +34,7 @@ export function conDefectos(guardado = {}) {
   const base = structuredClone(AJUSTES_POR_DEFECTO)
   const g = guardado || {}
   const horario = {}
-  for (const { k } of DIAS) horario[k] = { ...base.horario[k], ...(g.horario?.[k] || {}) }
+  for (const { k } of DIAS) horario[k] = { ...base.horario[k], ...g.horario?.[k] }
   return { ...base, ...g, horario }
 }
 

@@ -98,7 +98,7 @@ export function huecosParaContestar(ajustes, citas, desde, duracion, opciones = 
         ? separadas
         : Array.from(
             { length: porDia },
-            (_, k) => separadas[Math.round((k * (separadas.length - 1)) / (porDia - 1))],
+            (_, k) => separadas[Math.round((k * (separadas.length - 1)) / Math.max(porDia - 1, 1))],
           )
     resultado.push({ fecha, libres, separadas, propuestas })
   }

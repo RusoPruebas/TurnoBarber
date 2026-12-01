@@ -5,7 +5,7 @@ import { useAdminStore } from '@/stores/admin'
 import { useSesionStore } from '@/stores/sesion'
 import { cuandoFue, fechaCorta } from '@/lib/fechas'
 import { generarClave } from '@/lib/claves'
-import { traducirError } from '@/lib/errores'
+import { AvisoUsuario, traducirError } from '@/lib/errores'
 import DatosAcceso from '@/components/admin/DatosAcceso.vue'
 import EstadoCuenta from '@/components/admin/EstadoCuenta.vue'
 
@@ -47,7 +47,7 @@ async function hacer(accion) {
 const guardarClave = () =>
   hacer(async () => {
     if (clave.value.length < 8)
-      throw new Error('La contraseña tiene que tener al menos 8 caracteres.')
+      throw new AvisoUsuario('La contraseña tiene que tener al menos 8 caracteres.')
     await admin.ponerClave(props.id, clave.value)
     paso.value = 'clave-lista'
   })

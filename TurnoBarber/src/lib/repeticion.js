@@ -12,17 +12,23 @@ export function cadaTexto(cada, unidad) {
   return `cada ${cada > 1 ? cada + ' ' : ''}${UNIDADES[unidad][cada > 1 ? 1 : 0]}`
 }
 
-// Suma meses intentando caer el mismo día de la semana (si viene los martes, sigue en martes)
+// Suma meses cayendo el mismo día de la semana (si viene los martes, sigue en martes),
+// lo más cerca posible del mismo día del mes y siempre dentro del mes que toca
 export function sumarMesesMismoDiaSemana(fecha, meses) {
   const d = aFecha(fecha)
   const diaSem = d.getDay()
   const destino = new Date(d.getFullYear(), d.getMonth() + meses, 1)
+  const mesDestino = destino.getMonth()
   const ultimoDia = new Date(destino.getFullYear(), destino.getMonth() + 1, 0).getDate()
   destino.setDate(Math.min(d.getDate(), ultimoDia))
   let diferencia = diaSem - destino.getDay()
   if (diferencia > 3) diferencia -= 7
   if (diferencia < -3) diferencia += 7
   destino.setDate(destino.getDate() + diferencia)
+  // Si al buscar el día de la semana se ha salido del mes, una semana hacia el otro lado
+  if (destino.getMonth() !== mesDestino) {
+    destino.setDate(destino.getDate() + (diferencia < 0 ? 7 : -7))
+  }
   return aTexto(destino)
 }
 
