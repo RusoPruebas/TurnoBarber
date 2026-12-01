@@ -9,7 +9,7 @@ import DatosAcceso from '@/components/admin/DatosAcceso.vue'
 const emit = defineEmits(['titulo'])
 const admin = useAdminStore()
 
-const vacio = () => ({ email: '', titular: '', nombre: '', clave: generarClave() })
+const vacio = () => ({ email: '', titular: '', nombre: '', telefono: '', clave: generarClave() })
 const form = reactive(vacio())
 const creando = ref(false)
 const error = ref('')
@@ -45,7 +45,12 @@ function otra() {
       Pásale estos datos a {{ creada.titular || creada.email }}. Es lo único que necesita para
       empezar.
     </p>
-    <DatosAcceso :email="creada.email" :clave="creada.clave" :titular="creada.titular" />
+    <DatosAcceso
+      :email="creada.email"
+      :clave="creada.clave"
+      :titular="creada.titular"
+      :telefono="creada.telefono"
+    />
     <button class="lnk" type="button" @click="otra">Dar de alta otra</button>
   </div>
 
@@ -61,6 +66,11 @@ function otra() {
     <label class="campo">
       <span>Nombre de la barbería</span>
       <input v-model="form.nombre" type="text" autocomplete="off" placeholder="Mi barbería" />
+    </label>
+    <label class="campo">
+      <span>Teléfono del peluquero <small class="mut">(opcional)</small></span>
+      <input v-model="form.telefono" type="tel" autocomplete="off" inputmode="tel" />
+      <small class="mut">Para mandarle los datos de acceso directamente a su WhatsApp.</small>
     </label>
     <div class="campo">
       <label for="clave-alta"><span>Contraseña provisional</span></label>

@@ -3,13 +3,14 @@
 import { computed, onMounted, ref } from 'vue'
 import { useAdminStore } from '@/stores/admin'
 import { useSesionStore } from '@/stores/sesion'
-import { cuandoFue, fechaCorta, haceMenosDe } from '@/lib/fechas'
+import { cuandoFue, haceMenosDe } from '@/lib/fechas'
 import { normalizar } from '@/lib/texto'
 import { traducirError } from '@/lib/errores'
 import PanelDeslizante from '@/components/comunes/PanelDeslizante.vue'
 import AdminFicha from '@/components/admin/AdminFicha.vue'
 import AdminAlta from '@/components/admin/AdminAlta.vue'
 import EstadoCuenta from '@/components/admin/EstadoCuenta.vue'
+import { estadoPago } from '@/lib/pagos'
 
 const admin = useAdminStore()
 const sesion = useSesionStore()
@@ -33,8 +34,12 @@ async function cargar() {
 }
 onMounted(cargar)
 
+// Las cuentas de administrador no son barberías: no salen en la lista ni en el resumen
+const barberias = computed(() => admin.cuentas.filter((c) => !c.esAdmin))
 const ordenadas = computed(() =>
-  [...admin.cuentas].sort((a, b) => (a.nombre || a.email).localeCompare(b.nombre || b.email, 'es')),
+  [...barberias.value].sort((a, b) =>
+    (a.nombre || a.email).localeCompare(b.nombre || b.email, 'es'),
+  ),
 )
 const visibles = computed(() => {
   const q = normalizar(busqueda.value)
@@ -45,17 +50,18 @@ const visibles = computed(() => {
 })
 
 const resumen = computed(() => {
-  const total = admin.cuentas.length
-  const semana = admin.cuentas.filter((c) => haceMenosDe(c.ultimoAcceso, 7)).length
-  const nunca = admin.cuentas.filter((c) => !c.ultimoAcceso && !c.desactivada).length
-  const partes = [
-    `${total} ${total === 1 ? 'barbería' : 'barberías'}.`,
-    `${semana} ${semana === 1 ? 'ha entrado' : 'han entrado'} esta semana`,
-  ]
-  if (nunca) partes.push(`${nunca} aún no ${nunca === 1 ? 'ha entrado' : 'han entrado'} nunca`)
-  return partes.length > 2
-    ? `${partes[0]} ${partes[1]}, ${partes[2]}.`
-    : `${partes[0]} ${partes[1]}.`
+  const lista = barberias.value
+  const total = lista.length
+  const semana = lista.filter((c) => haceMenosDe(c.ultimoAcceso, 7)).length
+  const nunca = lista.filter((c) => !c.ultimoAcceso && !c.desactivada).length
+  const vencidos = lista.filter(
+    (c) => !c.desactivada && estadoPago(c.pagadoHasta).clase === 'vencido',
+  ).length
+  let texto = `${total} ${total === 1 ? 'barbería' : 'barberías'}. `
+  texto += `${semana} ${semana === 1 ? 'ha entrado' : 'han entrado'} esta semana`
+  texto += nunca ? `, ${nunca} aún no ${nunca === 1 ? 'ha entrado' : 'han entrado'} nunca.` : '.'
+  if (vencidos) texto += ` ${vencidos} con el pago vencido.`
+  return texto
 })
 
 const fichaTitulo = computed(() => {
@@ -95,7 +101,7 @@ function abrirAlta() {
 
     <div v-else class="tabla">
       <div class="fila titulos" aria-hidden="true">
-        <span>Barbería</span><span>Correo</span><span>Alta</span><span>Último acceso</span>
+        <span>Barbería</span><span>Correo</span><span>Pago</span><span>Último acceso</span>
         <span class="num">Clientes</span><span class="num">Citas este mes</span><span>Estado</span>
       </div>
       <button
@@ -114,13 +120,23 @@ function abrirAlta() {
           <small>{{ c.titular || '—' }}</small>
         </span>
         <span class="correo solo-escritorio">{{ c.email }}</span>
-        <span class="solo-escritorio">{{ fechaCorta(c.alta) }}</span>
+        <span class="solo-escritorio"
+          ><span class="pago" :class="estadoPago(c.pagadoHasta).clase">{{
+            estadoPago(c.pagadoHasta).texto
+          }}</span></span
+        >
         <span class="solo-escritorio">{{ cuandoFue(c.ultimoAcceso) }}</span>
         <span class="num solo-escritorio">{{ c.clientes }}</span>
         <span class="num solo-escritorio">{{ c.citasMes }}</span>
         <span class="linea solo-movil">
           {{ c.ultimoAcceso ? cuandoFue(c.ultimoAcceso) : 'Aún no ha entrado' }}.
           {{ c.clientes }} clientes, {{ c.citasMes }} citas este mes
+          <b
+            v-if="['vencido', 'pronto'].includes(estadoPago(c.pagadoHasta).clase)"
+            class="aviso-pago"
+          >
+            {{ estadoPago(c.pagadoHasta).texto }}
+          </b>
         </span>
         <span class="estado"><EstadoCuenta :cuenta="c" corta /></span>
       </button>
@@ -139,7 +155,7 @@ function abrirAlta() {
     </p>
 
     <PanelDeslizante :abierto="!!fichaId" :titulo="fichaTitulo" @cerrar="fichaId = null">
-      <AdminFicha v-if="fichaId" :id="fichaId" :key="fichaId" />
+      <AdminFicha v-if="fichaId" :id="fichaId" :key="fichaId" @eliminada="fichaId = null" />
     </PanelDeslizante>
     <PanelDeslizante :abierto="altaAbierta" :titulo="tituloAlta" @cerrar="altaAbierta = false">
       <AdminAlta :key="vezAlta" @titulo="(t) => (tituloAlta = t)" />
@@ -268,6 +284,37 @@ h1 {
   max-width: 680px;
   font-size: 14px;
   color: var(--ink2);
+}
+.pago {
+  display: inline-block;
+  padding: 3px 8px;
+  border-radius: 3px;
+  font-size: 12.5px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+.pago.ok {
+  background: var(--bbS);
+  color: var(--bbD);
+}
+.pago.pronto {
+  background: var(--warnS);
+  color: var(--ink);
+  border: 1px solid var(--warn);
+  padding: 2px 7px;
+}
+.pago.vencido {
+  background: var(--redS);
+  color: var(--red);
+}
+.pago.sin {
+  color: var(--ink2);
+  font-weight: 500;
+  padding: 0;
+}
+.aviso-pago {
+  color: var(--red);
+  font-weight: 600;
 }
 /* Ordenador: tabla de verdad, una columna por dato */
 @media (min-width: 900px) {

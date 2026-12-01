@@ -12,10 +12,10 @@ Agenda web para barberías: clientes, citas, huecos libres y avisos por WhatsApp
 - **Citas que se repiten**: cada N semanas o meses, hasta la fecha que pongas. Si alguna choca, propone la hora libre más cercana y decides tú.
 - **Huecos libres**: botón en la agenda con los próximos días libres para un servicio de la duración que elijas, y un texto listo para pegar en el chat ("Tengo hueco: Hoy: 16:30, 17:30…"). Propone pocas horas y repartidas por el día; tocando una hora se da la cita.
 - **Mover y anular** una cita o toda la serie, con su mensaje de WhatsApp.
-- **Sincronización en tiempo real** entre dispositivos.
+- **Sincronización en tiempo real** entre dispositivos. Con todo bien no se ve nada; si se corta la conexión sale "Sin conexión, reintentando…" y, al volver, "Conectado" un par de segundos.
 - **Ajustes**: nombre, barbería, horario por día (con descanso), paso de la agenda, duración por defecto, plantilla del mensaje y cómo abrir WhatsApp en el ordenador (web o app).
 - **Cuentas**: cada barbería ve solo sus datos. No hay registro público: las cuentas las crea el administrador.
-- **Panel de administrador** (`/admin`, solo para el administrador): lista de barberías con estado y recuentos, dar de alta con contraseña provisional, poner otra contraseña provisional, desactivar y reactivar. Nunca muestra datos de clientes.
+- **Panel de administrador** (`/admin`): la cuenta de administrador solo tiene esto, sin agenda ni clientes ni barbería propia. Incluye lista de barberías con estado, pago y recuentos, dar de alta con contraseña provisional, poner otra contraseña provisional, desactivar y reactivar, eliminar una cuenta con todos sus datos, y unos datos solo para el administrador por barbería (teléfono, notas y "pagado hasta"). Nunca muestra datos de clientes.
 - **App instalable (PWA)**: se puede instalar en el móvil y abre aunque no haya conexión (los datos sí necesitan internet). En la agenda del móvil sale un aviso para instalarla, y en Ajustes está la explicación.
 - **Contraseña provisional**: quien entra con ella tiene que poner una propia antes de usar la app.
 
@@ -80,6 +80,7 @@ public/              Favicon, manifiesto de la PWA e iconos de la app (iconos/)
 pwa/sw.js            Plantilla del service worker (la build la convierte en dist/sw.js)
 supabase/
   admin.sql          SQL del panel de administrador
+  admin-datos.sql    Tabla de datos del administrador y permisos para eliminar cuentas
   functions/admin/   Función del servidor del panel (la única que usa la clave secreta)
 wrangler.jsonc       Configuración de Cloudflare
 ```
@@ -118,11 +119,13 @@ En **Authentication** está desactivado "Allow new users to sign up".
 - La app no usa nunca la clave secreta. Todo lo del panel pasa por la Edge Function `admin`, que comprueba la sesión y que quien llama es administrador antes de hacer nada.
 - Los recuentos salen de la función SQL `admin_recuentos()`, que solo puede ejecutar el servidor y solo devuelve números.
 - Desactivar una cuenta la bloquea en Supabase Auth; sus datos no se tocan.
+- Eliminar una cuenta borra sus citas, sus clientes, su barbería y la cuenta. No se puede deshacer: hay que escribir el correo de la cuenta, y el servidor lo vuelve a comprobar.
+- El teléfono, las notas y el "pagado hasta" de cada barbería van en la tabla `admin_datos`, con RLS y sin políticas: solo la puede leer la función del servidor (ver `supabase/admin-datos.sql`).
 - Las cuentas nuevas y las contraseñas provisionales llevan `user_metadata.cambiar_clave = true`, y la app manda a `/cambiar-clave` hasta que se pone una propia.
 
 Para montarlo:
 
-1. Ejecutar `supabase/admin.sql` en el SQL Editor, con tu correo en el primer paso.
+1. Ejecutar `supabase/admin.sql` en el SQL Editor, con tu correo en el primer paso, y después `supabase/admin-datos.sql`.
 2. En **Edge Functions**, crear la función `admin` con el código de `supabase/functions/admin/index.ts`.
 3. En los ajustes de esa función, desactivar la verificación de JWT: la función la hace ella misma.
 4. Cerrar sesión y volver a entrar para que la app vea que eres administrador.
@@ -167,4 +170,3 @@ Cada push a `main` se publica solo en Cloudflare Workers. En el panel de Cloudfl
 
 Orden del código:
 
-- Cuenta de administrador sin agenda ni clientes (al final).

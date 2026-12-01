@@ -1,10 +1,12 @@
 <script setup>
 import { useNegocioStore } from '@/stores/negocio'
+import { useSesionStore } from '@/stores/sesion'
 import LogoNavaja from '@/components/estructura/LogoNavaja.vue'
 import MenuUsuario from '@/components/estructura/MenuUsuario.vue'
 import EstadoSync from '@/components/estructura/EstadoSync.vue'
 
 const negocio = useNegocioStore()
+const sesion = useSesionStore()
 </script>
 
 <template>
@@ -12,8 +14,10 @@ const negocio = useNegocioStore()
     <RouterLink to="/" class="marca">
       <LogoNavaja class="logo" />
       <span class="textos">
-        <span class="nombre">{{ negocio.nombre || 'TurnoBarber' }}</span>
-        <EstadoSync />
+        <span class="nombre">{{
+          sesion.esAdmin ? 'TurnoBarber' : negocio.nombre || 'TurnoBarber'
+        }}</span>
+        <EstadoSync v-if="!sesion.esAdmin" />
       </span>
     </RouterLink>
     <MenuUsuario />

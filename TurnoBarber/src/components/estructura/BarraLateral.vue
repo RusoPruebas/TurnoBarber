@@ -17,19 +17,23 @@ const sesion = useSesionStore()
     <RouterLink to="/" class="marca">
       <LogoNavaja class="logo" />
       <span class="textos">
-        <span class="nombre">{{ negocio.nombre || 'TurnoBarber' }}</span>
-        <EstadoSync />
+        <span class="nombre">{{
+          sesion.esAdmin ? 'TurnoBarber' : negocio.nombre || 'TurnoBarber'
+        }}</span>
+        <EstadoSync v-if="!sesion.esAdmin" />
       </span>
     </RouterLink>
-    <button class="dar-cita" type="button" @click="darCita.abrir()">
+    <button v-if="!sesion.esAdmin" class="dar-cita" type="button" @click="darCita.abrir()">
       <span aria-hidden="true">+</span>Dar cita
     </button>
     <nav aria-label="Secciones">
-      <RouterLink to="/" class="enlace" exact-active-class="activo">Agenda</RouterLink>
-      <RouterLink to="/clientes" class="enlace" active-class="activo">Clientes</RouterLink>
-      <RouterLink v-if="sesion.esAdmin" to="/admin" class="enlace admin" active-class="activo"
-        >Administración</RouterLink
+      <RouterLink v-if="sesion.esAdmin" to="/admin" class="enlace" active-class="activo"
+        >Peluqueros</RouterLink
       >
+      <template v-else>
+        <RouterLink to="/" class="enlace" exact-active-class="activo">Agenda</RouterLink>
+        <RouterLink to="/clientes" class="enlace" active-class="activo">Clientes</RouterLink>
+      </template>
     </nav>
     <div class="abajo">
       <MenuUsuario lateral />
@@ -115,9 +119,6 @@ nav {
   color: var(--mut);
   font-weight: 600;
   text-decoration: none;
-}
-.enlace.admin {
-  margin-top: 14px;
 }
 .enlace:hover {
   background: var(--tile);

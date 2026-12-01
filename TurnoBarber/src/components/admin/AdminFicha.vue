@@ -1,6 +1,6 @@
 <!-- Ficha de una barbería en el panel: datos de la cuenta, recuentos y acciones -->
 <script setup>
-import { computed, ref } from 'vue'
+import { computed, reactive, ref } from 'vue'
 import { useAdminStore } from '@/stores/admin'
 import { useSesionStore } from '@/stores/sesion'
 import { cuandoFue, fechaCorta } from '@/lib/fechas'
@@ -8,19 +8,57 @@ import { generarClave } from '@/lib/claves'
 import { AvisoUsuario, traducirError } from '@/lib/errores'
 import DatosAcceso from '@/components/admin/DatosAcceso.vue'
 import EstadoCuenta from '@/components/admin/EstadoCuenta.vue'
+import { estadoPago } from '@/lib/pagos'
+import { useAvisosStore } from '@/stores/avisos'
 
 const props = defineProps({
   id: { type: String, required: true },
 })
+const emit = defineEmits(['eliminada'])
 
 const admin = useAdminStore()
 const sesion = useSesionStore()
+const avisos = useAvisosStore()
 
 // La cuenta se busca en la lista para que, al desactivar o reactivar, se vea al momento
 const cuenta = computed(() => admin.cuentas.find((c) => c.id === props.id))
 const esYo = computed(() => props.id === sesion.usuario?.id)
 
-// paso: '' (normal) | 'clave' (eligiendo contraseña) | 'clave-lista' | 'desactivar' (confirmando)
+// Datos solo para el administrador: se copian al abrir la ficha y se guardan con su botón
+const datos = reactive({
+  telefono: cuenta.value?.telefono ?? '',
+  pagadoHasta: cuenta.value?.pagadoHasta ?? '',
+  notas: cuenta.value?.notas ?? '',
+})
+const guardandoDatos = ref(false)
+const pago = computed(() => estadoPago(cuenta.value?.pagadoHasta))
+
+async function guardarDatos() {
+  error.value = ''
+  guardandoDatos.value = true
+  try {
+    await admin.guardarDatos(props.id, datos)
+    avisos.mostrar('Datos guardados')
+  } catch (e) {
+    error.value = traducirError(e)
+  } finally {
+    guardandoDatos.value = false
+  }
+}
+
+// Eliminar: hay que escribir el correo de la cuenta para que se active el botón
+const confirmacion = ref('')
+const correoCoincide = computed(
+  () => confirmacion.value.trim().toLowerCase() === (cuenta.value?.email ?? '').toLowerCase(),
+)
+const eliminar = () =>
+  hacer(async () => {
+    await admin.eliminar(props.id, confirmacion.value.trim().toLowerCase())
+    avisos.mostrar('Cuenta eliminada')
+    emit('eliminada')
+  })
+
+// paso: '' (normal) | 'clave' (eligiendo contraseña) | 'clave-lista' | 'desactivar' | 'eliminar' (confirmando)
 const paso = ref('')
 const clave = ref('')
 const trabajando = ref(false)
@@ -99,6 +137,35 @@ const reactivar = () => hacer(() => admin.reactivar(props.id))
       </div>
     </div>
 
+    <!-- Datos solo para el administrador -->
+    <section class="bloque mis-datos" aria-label="Datos para ti">
+      <div class="cabeza-bloque">
+        <h3>Solo para ti</h3>
+        <span class="pago" :class="pago.clase">{{ pago.texto }}</span>
+      </div>
+      <div class="dos">
+        <label class="campo">
+          <span>Teléfono</span>
+          <input v-model="datos.telefono" type="tel" inputmode="tel" autocomplete="off" />
+        </label>
+        <label class="campo">
+          <span>Pagado hasta</span>
+          <input v-model="datos.pagadoHasta" type="date" />
+        </label>
+      </div>
+      <label class="campo">
+        <span>Notas</span>
+        <textarea
+          v-model="datos.notas"
+          rows="3"
+          placeholder="Cuándo le cobras, cómo prefiere que le avises…"
+        ></textarea>
+      </label>
+      <button class="btn hueco" type="button" :disabled="guardandoDatos" @click="guardarDatos">
+        {{ guardandoDatos ? 'Guardando…' : 'Guardar datos' }}
+      </button>
+    </section>
+
     <!-- Contraseña provisional -->
     <section v-if="paso === 'clave'" class="bloque">
       <label class="campo">
@@ -122,6 +189,7 @@ const reactivar = () => hacer(() => admin.reactivar(props.id))
         :clave="clave"
         :titular="cuenta.titular || ''"
         :nueva="false"
+        :telefono="cuenta.telefono || ''"
       />
       <button class="lnk" type="button" @click="paso = ''">Listo</button>
     </section>
@@ -137,6 +205,37 @@ const reactivar = () => hacer(() => admin.reactivar(props.id))
           {{ trabajando ? 'Desactivando…' : 'Sí, desactivar' }}
         </button>
         <button class="btn hueco" type="button" @click="paso = ''">No</button>
+      </div>
+    </section>
+
+    <!-- Eliminar: no se puede deshacer -->
+    <section v-else-if="paso === 'eliminar'" class="bloque peligro">
+      <p>
+        Se borrarán para siempre la cuenta, la barbería, todos sus clientes y todas sus citas. No se
+        puede deshacer.
+      </p>
+      <label class="campo">
+        <span>Para confirmar, escribe el correo de la cuenta: {{ cuenta.email }}</span>
+        <input
+          v-model="confirmacion"
+          type="email"
+          autocomplete="off"
+          inputmode="email"
+          spellcheck="false"
+        />
+      </label>
+      <div class="fila">
+        <button
+          class="btn rojo"
+          type="button"
+          :disabled="!correoCoincide || trabajando"
+          @click="eliminar"
+        >
+          {{ trabajando ? 'Eliminando…' : 'Eliminar definitivamente' }}
+        </button>
+        <button class="btn hueco" type="button" @click="((paso = ''), (confirmacion = ''))">
+          No
+        </button>
       </div>
     </section>
 
@@ -167,6 +266,9 @@ const reactivar = () => hacer(() => admin.reactivar(props.id))
               : 'No podrá entrar, pero sus datos se guardan. Puedes reactivarla cuando quieras.'
           }}
         </p>
+        <button class="lnk eliminar" type="button" @click="paso = 'eliminar'">
+          Eliminar la cuenta y todos sus datos
+        </button>
       </template>
     </section>
 
@@ -177,6 +279,59 @@ const reactivar = () => hacer(() => admin.reactivar(props.id))
 </template>
 
 <style scoped>
+.mis-datos {
+  border: 1px solid var(--line);
+  border-radius: 4px;
+  padding: 14px;
+  background: var(--paper);
+}
+.cabeza-bloque {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+.cabeza-bloque h3 {
+  margin: 0;
+  font-size: 16px;
+}
+.dos {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+.pago {
+  display: inline-block;
+  padding: 3px 8px;
+  border-radius: 3px;
+  font-size: 12.5px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+.pago.ok {
+  background: var(--bbS);
+  color: var(--bbD);
+}
+.pago.pronto {
+  background: var(--warnS);
+  color: var(--ink);
+  border: 1px solid var(--warn);
+  padding: 2px 7px;
+}
+.pago.vencido {
+  background: var(--redS);
+  color: var(--red);
+}
+.pago.sin {
+  color: var(--ink2);
+  border: 1px dashed var(--line);
+  padding: 2px 7px;
+}
+.eliminar {
+  align-self: flex-start;
+  margin-top: 8px;
+  color: var(--red);
+}
 .ficha {
   display: flex;
   flex-direction: column;

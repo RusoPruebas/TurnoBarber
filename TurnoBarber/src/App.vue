@@ -28,7 +28,10 @@ const route = useRoute()
 const router = useRouter()
 const reintentando = ref(false)
 
-const datosListos = computed(() => !!negocio.negocio && clientes.cargados && citas.cargados)
+// El administrador no tiene barbería: su panel carga sus propios datos
+const datosListos = computed(
+  () => sesion.esAdmin || (!!negocio.negocio && clientes.cargados && citas.cargados),
+)
 const fallo = computed(() => negocio.error || clientes.error || citas.error)
 
 // Si la sesión se cierra (con el menú o desde otra pestaña): limpiar y volver a "entrar"
@@ -71,8 +74,9 @@ async function reintentar() {
         </button>
       </div>
     </main>
-    <NavegacionMovil class="solo-movil" />
+    <NavegacionMovil v-if="!sesion.esAdmin" class="solo-movil" />
     <PanelDeslizante
+      v-if="!sesion.esAdmin"
       :abierto="darCita.abierto && datosListos"
       :titulo="tituloDarCita"
       @cerrar="darCita.cerrar()"

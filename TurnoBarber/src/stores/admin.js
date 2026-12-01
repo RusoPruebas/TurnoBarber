@@ -40,8 +40,8 @@ export const useAdminStore = defineStore('admin', () => {
   }
 
   // Cada acción, al terminar, vuelve a pedir la lista para que todo esté al día
-  async function crear({ email, titular, nombre, clave }) {
-    await llamar('crear', { email, titular, nombre, clave })
+  async function crear({ email, titular, nombre, clave, telefono }) {
+    await llamar('crear', { email, titular, nombre, clave, telefono })
     await cargar()
   }
   async function ponerClave(id, clave) {
@@ -56,11 +56,34 @@ export const useAdminStore = defineStore('admin', () => {
     await cargar()
   }
 
+  // Teléfono, notas y "pagado hasta" (datos que solo ve el administrador)
+  async function guardarDatos(id, { telefono, notas, pagadoHasta }) {
+    await llamar('datos', { id, telefono, notas, pagadoHasta })
+    await cargar()
+  }
+  // Borra la cuenta y todos sus datos. confirmacion: el correo de la cuenta, escrito a mano
+  async function eliminar(id, confirmacion) {
+    await llamar('eliminar', { id, confirmacion })
+    await cargar()
+  }
+
   function limpiar() {
     cuentas.value = []
     cargadas.value = false
     error.value = null
   }
 
-  return { cuentas, cargadas, error, cargar, crear, ponerClave, desactivar, reactivar, limpiar }
+  return {
+    cuentas,
+    cargadas,
+    error,
+    cargar,
+    crear,
+    ponerClave,
+    desactivar,
+    reactivar,
+    guardarDatos,
+    eliminar,
+    limpiar,
+  }
 })

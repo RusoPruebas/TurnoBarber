@@ -16,7 +16,14 @@ const router = useRouter()
 
 const abierto = ref(false)
 const raiz = ref(null)
-const textoIniciales = computed(() => iniciales(negocio.titular || negocio.nombre) || '?')
+// El administrador no tiene barbería: se le enseña como "Administrador" con su correo
+const titulo = computed(() =>
+  sesion.esAdmin ? 'Administrador' : negocio.titular || 'Pon tu nombre en Ajustes',
+)
+const subtitulo = computed(() => (sesion.esAdmin ? sesion.usuario?.email : negocio.nombre))
+const textoIniciales = computed(() =>
+  sesion.esAdmin ? 'A' : iniciales(negocio.titular || negocio.nombre) || '?',
+)
 
 function alternar() {
   abierto.value = !abierto.value
@@ -59,21 +66,20 @@ onBeforeUnmount(() => {
     >
       <span class="avatar">{{ textoIniciales }}</span>
       <span v-if="lateral" class="quien">
-        <b>{{ negocio.titular || 'Pon tu nombre' }}</b>
-        <small>{{ negocio.nombre }}</small>
+        <b>{{ sesion.esAdmin ? titulo : negocio.titular || 'Pon tu nombre' }}</b>
+        <small>{{ subtitulo }}</small>
       </span>
     </button>
     <div v-if="abierto" class="desplegable" role="menu">
       <div class="cabeza">
         <span class="avatar">{{ textoIniciales }}</span>
         <div>
-          <b>{{ negocio.titular || 'Pon tu nombre en Ajustes' }}</b>
-          <small>{{ negocio.nombre }}</small>
+          <b>{{ titulo }}</b>
+          <small>{{ subtitulo }}</small>
         </div>
       </div>
-      <button role="menuitem" type="button" @click="ir('ajustes')">Ajustes</button>
-      <button v-if="sesion.esAdmin" role="menuitem" type="button" @click="ir('admin')">
-        Administración
+      <button v-if="!sesion.esAdmin" role="menuitem" type="button" @click="ir('ajustes')">
+        Ajustes
       </button>
       <button role="menuitem" type="button" class="salir" @click="salir">Cerrar sesión</button>
     </div>

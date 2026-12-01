@@ -51,7 +51,8 @@ export async function cargarDatos() {
 router.beforeEach(async (destino) => {
   const sesion = useSesionStore()
   await sesion.esperarLista()
-  if (destino.name === 'entrar' && sesion.usuario) return { name: 'agenda' }
+  if (destino.name === 'entrar' && sesion.usuario)
+    return { name: sesion.esAdmin ? 'admin' : 'agenda' }
   // Con contraseña provisional, lo primero es poner una propia
   if (destino.name === 'cambiar-clave') {
     if (!sesion.usuario) return { name: 'entrar' }
@@ -61,7 +62,9 @@ router.beforeEach(async (destino) => {
   if (!destino.meta.requiereSesion) return
   if (!sesion.usuario) return { name: 'entrar' }
   if (sesion.debeCambiarClave) return { name: 'cambiar-clave' }
-  if (destino.meta.requiereAdmin && !sesion.esAdmin) return { name: 'agenda' }
+  // El administrador solo tiene el panel: ni agenda, ni clientes, ni barbería que cargar
+  if (sesion.esAdmin) return destino.name === 'admin' ? undefined : { name: 'admin' }
+  if (destino.meta.requiereAdmin) return { name: 'agenda' }
   try {
     await cargarDatos()
   } catch {

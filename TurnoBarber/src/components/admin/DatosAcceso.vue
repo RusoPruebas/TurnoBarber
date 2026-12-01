@@ -3,13 +3,14 @@
 import { computed } from 'vue'
 import { useNegocioStore } from '@/stores/negocio'
 import { useAvisosStore } from '@/stores/avisos'
-import { enlaceCompartir } from '@/lib/whatsapp'
+import { enlaceCompartir, enlaceWhatsApp, tieneTelefono } from '@/lib/whatsapp'
 
 const props = defineProps({
   email: { type: String, required: true },
   clave: { type: String, required: true },
   titular: { type: String, default: '' },
   nueva: { type: Boolean, default: true }, // cuenta nueva o contraseña cambiada
+  telefono: { type: String, default: '' }, // si lo tenemos, WhatsApp va directo a su chat
 })
 
 const negocio = useNegocioStore()
@@ -28,7 +29,11 @@ const texto = computed(() => {
     'Al entrar te pedirá que la cambies.',
   ].join('\n')
 })
-const enlace = computed(() => enlaceCompartir(texto.value, negocio.ajustes.whatsappOrdenador))
+const enlace = computed(() =>
+  tieneTelefono(props.telefono)
+    ? enlaceWhatsApp(props.telefono, texto.value, negocio.ajustes.whatsappOrdenador)
+    : enlaceCompartir(texto.value, negocio.ajustes.whatsappOrdenador),
+)
 
 async function copiar() {
   try {
